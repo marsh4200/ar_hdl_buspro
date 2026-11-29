@@ -420,7 +420,7 @@ Any universal switch can be either kind: *Edit a device* → **Show as** *Switch
 Everything the scanner does you can do manually, and everything it imports you can refine:
 
 - **Add a device**: light, RGB / RGBW light, switch, universal switch, cover, climate, sensor, binary sensor or keypad button, with subnet / device / channel and type-specific options.
-- **Edit a device**: name, channel, dimmable, curtain number, cover mode, presets, scan interval, keypad LED buttons…
+- **Edit a device**: name, channel, dimmable, curtain number, cover mode, presets, scan interval, keypad LED buttons… The list names every entry by what it is (*Lounge MSP07M · Motion · 1.20 · polls every 2 s*) and keeps one sensor's entities together. The form is split into *Name and address*, *Settings*, *Polling* and *Advanced* (folded), shows only the fields that apply to that kind, and for sensors says which entity keeps the sensor up to date.
 - **Remove devices**: tick several and remove them together; the hardware is untouched.
 
 A per-device **scan interval** (sensors and binary sensors) turns on polling; `0` relies on bus broadcasts only.

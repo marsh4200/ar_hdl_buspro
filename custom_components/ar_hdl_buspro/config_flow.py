@@ -11,7 +11,7 @@ import re
 import asyncio
 import logging
 import uuid
-from typing import Any
+from typing import Any, Final
 
 import voluptuous as vol
 from homeassistant.config_entries import (
@@ -31,6 +31,8 @@ from .const import (
     AC_HVAC_MODES,
     BINARY_KIND_DRY_CONTACT,
     BINARY_KIND_MOTION,
+    BINARY_KIND_DRY_CONTACT_1,
+    BINARY_KIND_DRY_CONTACT_2,
     BINARY_KIND_SINGLE_CHANNEL,
     BINARY_KIND_UNIVERSAL_SWITCH,
     BINARY_KINDS,
@@ -928,6 +930,238 @@ def _normalize_device_input(
             parse_keypad_leds(out[CONF_KEYPAD_LEDS])
         )
     return out
+
+
+# ----- device forms in sections ----------------------------------------------
+# The add/edit device forms are split into foldable sections instead of one
+# long list. Sections hold the same fields as before; the handler flattens
+# them back (_flatten_sections) before anything else sees the input.
+SECTION_ADDRESS: Final = "address"
+SECTION_SETTINGS: Final = "settings"
+SECTION_POLLING: Final = "polling"
+SECTION_ADVANCED: Final = "advanced"
+DEVICE_FORM_SECTIONS: Final = (
+    SECTION_ADDRESS, SECTION_SETTINGS, SECTION_POLLING, SECTION_ADVANCED,
+)
+_FIELD_SECTION: Final = {
+    **dict.fromkeys(
+        (
+            CONF_NAME, CONF_SUBNET_ID, CONF_DEVICE_ID, CONF_CHANNEL,
+            CONF_SUB_NUMBER, CONF_CURTAIN_NUMBER, CONF_HVAC_NUMBER,
+            CONF_OPEN_CHANNEL, CONF_CLOSE_CHANNEL, CONF_RED_CHANNEL,
+            CONF_GREEN_CHANNEL, CONF_BLUE_CHANNEL, CONF_WHITE_CHANNEL,
+        ),
+        SECTION_ADDRESS,
+    ),
+    CONF_SCAN_INTERVAL: SECTION_POLLING,
+    **dict.fromkeys(
+        (
+            CONF_DEVICE_HW_KIND, CONF_MOTION_UV_SWITCH, CONF_MOTION_BYTE_INDEX,
+            CONF_TEMP_CHANNEL, CONF_TEMP_FAHRENHEIT, CONF_RELAY_SUBNET,
+            CONF_RELAY_DEVICE, CONF_RELAY_CHANNEL,
+        ),
+        SECTION_ADVANCED,
+    ),
+}
+
+
+def _field_key(marker) -> str:
+    return str(getattr(marker, "schema", marker))
+
+
+def _group_fields(fields: dict) -> dict[str, dict]:
+    """Split a flat {marker: selector} dict into {section: {marker: selector}}.
+
+    Order inside each section is kept; anything not listed above goes to
+    Settings. Empty sections are left out.
+    """
+    groups: dict[str, dict] = {key: {} for key in DEVICE_FORM_SECTIONS}
+    for marker, validator in fields.items():
+        groups[_FIELD_SECTION.get(_field_key(marker), SECTION_SETTINGS)][marker] = validator
+    return {key: value for key, value in groups.items() if value}
+
+
+def _hidden_fields(device: dict[str, Any]) -> set[str]:
+    """Fields that don't apply to this entry's kind (edit form only).
+
+    They stay stored - the edit handler carries them over - so changing the
+    kind back finds them as they were.
+    """
+    dtype = device.get(CONF_DEVICE_TYPE)
+    hidden: set[str] = set()
+    if dtype == DEVICE_TYPE_SENSOR:
+        if device.get(CONF_SENSOR_KIND) != SENSOR_KIND_TEMPERATURE:
+            hidden |= {CONF_TEMP_OFFSET, CONF_TEMP_FAHRENHEIT}
+        if device.get(CONF_DEVICE_HW_KIND) != DEVICE_HW_PANEL:
+            hidden.add(CONF_TEMP_CHANNEL)
+    elif dtype == DEVICE_TYPE_BINARY_SENSOR:
+        if device.get(CONF_BINARY_KIND, BINARY_KINDS[0]) == BINARY_KIND_MOTION:
+            hidden.add(CONF_SUB_NUMBER)
+        else:
+            hidden |= {CONF_MOTION_UV_SWITCH, CONF_MOTION_BYTE_INDEX}
+    return hidden
+
+
+def _sectioned_schema(schema: vol.Schema, hide: set[str] = frozenset()) -> vol.Schema:
+    """The same form, in sections, without the `hide` fields."""
+    fields = getattr(schema, "schema", None)
+    if not isinstance(fields, dict):
+        return schema
+    fields = {m: v for m, v in fields.items() if _field_key(m) not in hide}
+    return vol.Schema(
+        {
+            vol.Required(key): section(
+                vol.Schema(group), {"collapsed": key == SECTION_ADVANCED}
+            )
+            for key, group in _group_fields(fields).items()
+        }
+    )
+
+
+def _flatten_sections(user_input: dict[str, Any]) -> dict[str, Any]:
+    """{section: {field: value}} back to {field: value}."""
+    out: dict[str, Any] = {}
+    for key, value in user_input.items():
+        if key in DEVICE_FORM_SECTIONS and isinstance(value, dict):
+            out.update(value)
+        else:
+            out[key] = value
+    return out
+
+
+# ----- labels for the device pickers -----------------------------------------
+_SENSOR_KIND_LABEL: Final = {
+    SENSOR_KIND_TEMPERATURE: "Temperature",
+    SENSOR_KIND_ILLUMINANCE: "Light level",
+    SENSOR_KIND_HUMIDITY: "Humidity",
+}
+_BINARY_KIND_LABEL: Final = {
+    BINARY_KIND_MOTION: "Motion",
+    BINARY_KIND_DRY_CONTACT_1: "Dry contact 1",
+    BINARY_KIND_DRY_CONTACT_2: "Dry contact 2",
+    BINARY_KIND_UNIVERSAL_SWITCH: "Universal switch state",
+    BINARY_KIND_SINGLE_CHANNEL: "Single channel state",
+    BINARY_KIND_DRY_CONTACT: "Dry contact",
+}
+_CLIMATE_KIND_LABEL: Final = {
+    CLIMATE_KIND_DLP: "DLP thermostat",
+    CLIMATE_KIND_AC_IR: "AC (IR module)",
+    CLIMATE_KIND_AC_PANEL: "AC (touch panel)",
+    CLIMATE_KIND_DLP_AC: "AC (DLP)",
+    CLIMATE_KIND_FH_MODULE: "Floor heating",
+}
+# Order of a physical device's entities in the picker.
+_KIND_ORDER: Final = [
+    "Motion", "Presence", "Temperature", "Light level", "Humidity",
+]
+
+
+def _device_kind_label(device: dict[str, Any]) -> str:
+    """What this entry is, in words: 'Motion', 'Light level', 'Relay switch'."""
+    dtype = device.get(CONF_DEVICE_TYPE)
+    if dtype == DEVICE_TYPE_SENSOR:
+        return _SENSOR_KIND_LABEL.get(device.get(CONF_SENSOR_KIND), "Sensor")
+    if dtype == DEVICE_TYPE_BINARY_SENSOR:
+        kind = device.get(CONF_BINARY_KIND, BINARY_KINDS[0])
+        if kind == BINARY_KIND_MOTION and device.get(CONF_PRESENCE):
+            return "Presence"
+        return _BINARY_KIND_LABEL.get(kind, "Binary sensor")
+    if dtype == DEVICE_TYPE_UNIVERSAL_SWITCH:
+        if device.get(CONF_UV_SHOW_AS) == UV_SHOW_AS_BUTTON:
+            status = device.get(CONF_UV_BUTTON_STATUS, UV_BUTTON_ON).upper()
+            return f"Button (switch {device.get(CONF_SUB_NUMBER, '?')} {status})"
+        return f"Universal switch {device.get(CONF_SUB_NUMBER, '?')}"
+    if dtype == DEVICE_TYPE_CLIMATE:
+        return _CLIMATE_KIND_LABEL.get(device.get(CONF_CLIMATE_KIND), "Climate")
+    return {
+        DEVICE_TYPE_LIGHT: "Light",
+        DEVICE_TYPE_SWITCH: "Relay switch",
+        DEVICE_TYPE_COVER: "Curtain",
+        DEVICE_TYPE_KEYPAD_BUTTON: "Keypad button",
+        DEVICE_TYPE_RGB_LIGHT: "RGB light",
+    }.get(dtype, str(dtype))
+
+
+def _scan_of(device: dict[str, Any]) -> int:
+    try:
+        return int(device.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL) or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _device_label(device: dict[str, Any]) -> str:
+    """Picker label: 'Lounge MSP07M · Motion · 1.20 · polls every 2 s'."""
+    full = _device_summary(device)
+    addr = full[full.rfind("@ ") + 2 : -1] if "@ " in full else ""
+    parts = [device.get(CONF_NAME, "?"), _device_kind_label(device), addr]
+    if device.get(CONF_DEVICE_TYPE) in (DEVICE_TYPE_SENSOR, DEVICE_TYPE_BINARY_SENSOR):
+        scan = _scan_of(device)
+        parts.append(f"polls every {scan} s" if scan > 0 else "push only")
+    return " · ".join(p for p in parts if p)
+
+
+def _device_picker_options(devices: list[dict[str, Any]]) -> list:
+    """Every entry, a physical device's entities together.
+
+    Devices (subnet.device) are ordered by their first name; inside one,
+    motion first, then temperature, light level, humidity, then the rest.
+    """
+    first_name: dict[tuple, str] = {}
+    for d in devices:
+        key = (d.get(CONF_SUBNET_ID), d.get(CONF_DEVICE_ID))
+        name = str(d.get(CONF_NAME, "")).lower()
+        first_name[key] = min(first_name.get(key, name), name)
+
+    def sort_key(d):
+        key = (d.get(CONF_SUBNET_ID), d.get(CONF_DEVICE_ID))
+        kind = _device_kind_label(d)
+        rank = _KIND_ORDER.index(kind) if kind in _KIND_ORDER else len(_KIND_ORDER)
+        return (first_name[key], str(key), rank, _device_label(d).lower())
+
+    # Plain dicts: SelectOptionDict is a TypedDict, so this is the same thing.
+    return [
+        {"value": d["id"], "label": _device_label(d)}
+        for d in sorted(devices, key=sort_key)
+    ]
+
+
+def _polling_note(device: dict[str, Any], devices: list[dict[str, Any]]) -> str:
+    """For a sensor's edit form: who keeps this physical sensor up to date."""
+    if device.get(CONF_DEVICE_TYPE) not in (DEVICE_TYPE_SENSOR, DEVICE_TYPE_BINARY_SENSOR):
+        return ""
+    addr = (device.get(CONF_SUBNET_ID), device.get(CONF_DEVICE_ID))
+    siblings = [
+        d for d in devices
+        if d.get("id") != device.get("id")
+        and (d.get(CONF_SUBNET_ID), d.get(CONF_DEVICE_ID)) == addr
+        and d.get(CONF_DEVICE_TYPE) in (DEVICE_TYPE_SENSOR, DEVICE_TYPE_BINARY_SENSOR)
+    ]
+    mine = _scan_of(device)
+    pollers = [d for d in siblings if _scan_of(d) > 0]
+    if mine > 0:
+        if not siblings:
+            return f"\n\nPolling: this entity asks the sensor every {mine} s."
+        names = ", ".join(sorted({_device_kind_label(d) for d in siblings}))
+        extra = (
+            " Some of them poll too; one poller per sensor is enough."
+            if pollers else ""
+        )
+        return (
+            f"\n\nPolling: this entity asks the sensor every {mine} s, and the "
+            f"reply also updates {names}.{extra}"
+        )
+    if pollers:
+        best = min(pollers, key=_scan_of)
+        return (
+            f"\n\nPolling: {_device_kind_label(best)} on this sensor asks every "
+            f"{_scan_of(best)} s and its reply updates this entity too, so 0 "
+            "is fine here."
+        )
+    return (
+        "\n\nPolling: nothing on this sensor polls, so it only updates when "
+        "the sensor reports by itself. Set a scan interval on one entity "
+        "(the Motion one on a multisensor)."
+    )
 
 
 def _device_summary(device: dict[str, Any]) -> str:
@@ -3258,6 +3492,7 @@ class ARHDLOptionsFlow(OptionsFlow):
         errors: dict[str, str] = {}
 
         if user_input is not None:
+            user_input = _flatten_sections(user_input)
             replace = bool(user_input.get(CONF_REPLACE_CHANNELS, False))
             device = _normalize_device_input(dtype, user_input)
             device["id"] = uuid.uuid4().hex
@@ -3281,7 +3516,7 @@ class ARHDLOptionsFlow(OptionsFlow):
 
         return self.async_show_form(
             step_id="add_device_form",
-            data_schema=schema_builder({}),
+            data_schema=_sectioned_schema(schema_builder({})),
             errors=errors,
             description_placeholders={"device_type": dtype},
         )
@@ -3317,10 +3552,7 @@ class ARHDLOptionsFlow(OptionsFlow):
         if not devices:
             return self.async_abort(reason="no_devices")
 
-        options = [
-            selector.SelectOptionDict(value=d["id"], label=_device_summary(d))
-            for d in devices
-        ]
+        options = _device_picker_options(devices)
 
         if user_input is not None:
             self._editing_device_id = user_input["device_id_choice"]
@@ -3354,10 +3586,15 @@ class ARHDLOptionsFlow(OptionsFlow):
         dtype = target[CONF_DEVICE_TYPE]
         schema_builder = DEVICE_SCHEMA_BUILDERS[dtype]
 
+        hidden = _hidden_fields(target)
         errors: dict[str, str] = {}
         if user_input is not None:
-            updated = _normalize_device_input(dtype, user_input)
+            updated = _normalize_device_input(dtype, _flatten_sections(user_input))
             updated["id"] = target["id"]
+            # Fields this kind doesn't show keep their stored values.
+            for key in hidden:
+                if key in target and key not in updated:
+                    updated[key] = target[key]
             if dtype == DEVICE_TYPE_UNIVERSAL_SWITCH:
                 # Scan-read description isn't on the form; keep it.
                 if CONF_IR_ACTION in target and CONF_IR_ACTION not in updated:
@@ -3391,10 +3628,16 @@ class ARHDLOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="edit_device_form",
             errors=errors,
-            data_schema=schema_builder(target),
+            data_schema=_sectioned_schema(schema_builder(target), hidden),
             description_placeholders={
-                "device_type": dtype,
+                "device_type": _device_kind_label(target).lower()
+                + (
+                    " sensor"
+                    if dtype in (DEVICE_TYPE_SENSOR, DEVICE_TYPE_BINARY_SENSOR)
+                    else ""
+                ),
                 "device_name": target.get(CONF_NAME, ""),
+                "polling_note": _polling_note(target, devices),
             },
         )
 
@@ -3436,13 +3679,7 @@ class ARHDLOptionsFlow(OptionsFlow):
         if not devices:
             return self.async_abort(reason="no_devices")
 
-        options = sorted(
-            (
-                selector.SelectOptionDict(value=d["id"], label=_device_summary(d))
-                for d in devices
-            ),
-            key=lambda o: o["label"].lower(),
-        )
+        options = _device_picker_options(devices)
 
         errors: dict[str, str] = {}
         if user_input is not None:
