@@ -134,7 +134,10 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     # The AR HDL Manager sidebar page (keypad LED colours) and its API.
     from .manager import async_setup_manager
 
-    await async_setup_manager(hass, _integration_version())
+    # The first version read opens manifest.json, so it runs in the
+    # executor (HA flags file I/O on the event loop); later reads are cached.
+    version = await hass.async_add_executor_job(_integration_version)
+    await async_setup_manager(hass, version)
     return True
 
 
