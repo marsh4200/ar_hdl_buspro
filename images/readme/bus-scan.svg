@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="t d">
+  <title id="t">The bus scan</title>
+  <desc id="d">The four scan phases tick off one by one while discovered HDL devices appear in the results list with their type, type code, channels and model.</desc>
+  <defs>
+    <style>
+      .f{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+      .mono{font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace}
+      .card{fill:#fff;stroke:#E3E8EF}
+      .h{font-size:17px;font-weight:700;fill:#1F2937}
+      .s{font-size:13px;fill:#5B6573}
+      .ph{opacity:.35;animation:ph 10s infinite}
+      .p1{animation-delay:0s}.p2{animation-delay:2s}.p3{animation-delay:4s}.p4{animation-delay:6s}
+      @keyframes ph{0%{opacity:.35}2%,88%{opacity:1}96%,100%{opacity:.35}}
+      .tick{opacity:0;animation:tk 10s infinite}
+      .t1{animation-delay:1.8s}.t2{animation-delay:3.8s}.t3{animation-delay:5.8s}.t4{animation-delay:7.8s}
+      @keyframes tk{0%{opacity:0}2%,80%{opacity:1}88%,100%{opacity:0}}
+      .spin{animation:sp 1s linear infinite;transform-origin:center;transform-box:fill-box}
+      @keyframes sp{to{transform:rotate(360deg)}}
+      .bar{animation:bar 10s linear infinite;transform-origin:0 0}
+      @keyframes bar{0%{transform:scaleX(0)}78%{transform:scaleX(1)}96%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+      .row{opacity:0;animation:row 10s infinite}
+      @keyframes row{0%{opacity:0;transform:translateY(6px)}3%,85%{opacity:1;transform:translateY(0)}93%,100%{opacity:0}}
+      .r1{animation-delay:.6s}.r2{animation-delay:1.2s}.r3{animation-delay:1.9s}.r4{animation-delay:2.6s}
+      .r5{animation-delay:3.4s}.r6{animation-delay:4.2s}.r7{animation-delay:5s}.r8{animation-delay:6.4s}
+    </style>
+  </defs>
+  <rect width="1200" height="460" rx="24" fill="#F7F9FC"/>
+  <rect x=".5" y=".5" width="1199" height="459" rx="24" fill="none" stroke="#E3E8EF"/>
+
+  <!-- phases -->
+  <rect class="card" x="36" y="36" width="400" height="388" rx="18"/>
+  <text class="f h" x="62" y="76">Scanning the bus</text>
+  <text class="f s" x="62" y="98">Read requests only. Nothing on your system is changed.</text>
+  <rect x="62" y="116" width="348" height="8" rx="4" fill="#E8EDF3"/>
+  <rect class="bar" x="62" y="116" width="348" height="8" rx="4" fill="#18BCF2"/>
+
+  <g class="f">
+    <g class="ph p1" transform="translate(62 150)">
+      <circle cx="16" cy="16" r="16" fill="#E2F6FD"/><text x="16" y="21" text-anchor="middle" font-size="14" font-weight="700" fill="#0B6F92">1</text>
+      <text x="46" y="14" font-size="15" font-weight="600" fill="#1F2937">Broadcast discovery</text>
+      <text x="46" y="33" class="s">Read requests for every device class</text>
+      <g class="tick t1"><circle cx="330" cy="16" r="11" fill="#22A565"/><path d="M325 16l4 4 7-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <g class="ph p2" transform="translate(62 214)">
+      <circle cx="16" cy="16" r="16" fill="#E2F6FD"/><text x="16" y="21" text-anchor="middle" font-size="14" font-weight="700" fill="#0B6F92">2</text>
+      <text x="46" y="14" font-size="15" font-weight="600" fill="#1F2937">Directed follow-up</text>
+      <text x="46" y="33" class="s">Each device asked for its channel count</text>
+      <g class="tick t2"><circle cx="330" cy="16" r="11" fill="#22A565"/><path d="M325 16l4 4 7-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <g class="ph p3" transform="translate(62 278)">
+      <circle cx="16" cy="16" r="16" fill="#E2F6FD"/><text x="16" y="21" text-anchor="middle" font-size="14" font-weight="700" fill="#0B6F92">3</text>
+      <text x="46" y="14" font-size="15" font-weight="600" fill="#1F2937">Identification</text>
+      <text x="46" y="33" class="s">Model, name and ~1,800-type catalogue</text>
+      <g class="tick t3"><circle cx="330" cy="16" r="11" fill="#22A565"/><path d="M325 16l4 4 7-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <g class="ph p4" transform="translate(62 342)">
+      <circle cx="16" cy="16" r="16" fill="#E2F6FD"/><text x="16" y="21" text-anchor="middle" font-size="14" font-weight="700" fill="#0B6F92">4</text>
+      <text x="46" y="14" font-size="15" font-weight="600" fill="#1F2937">Keypads and IR modules</text>
+      <text x="46" y="33" class="s">Button links for LED sync, IR actions</text>
+      <g class="tick t4"><circle cx="330" cy="16" r="11" fill="#22A565"/><path d="M325 16l4 4 7-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+    </g>
+  </g>
+
+  <!-- results -->
+  <rect class="card" x="460" y="36" width="704" height="388" rx="18"/>
+  <text class="f h" x="486" y="76">Discovered devices</text>
+  <circle class="spin" cx="680" cy="70" r="8" fill="none" stroke="#18BCF2" stroke-width="3" stroke-dasharray="30 20"/>
+  <text class="f s" x="486" y="98">Tick what to import. Re-scanning never duplicates or deletes.</text>
+  <g class="mono" font-size="13">
+    <g transform="translate(486 122)"><g class="row r1"><rect width="652" height="30" rx="8" fill="#F7F9FC"/><rect x="10" y="8" width="14" height="14" rx="3" fill="#18BCF2"/><path d="M13 15l3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/><text x="36" y="20" fill="#1F2937">1.13</text><text x="88" y="20" fill="#22A565">switch</text><text x="160" y="20" fill="#5B6573">0x01C1</text><text x="230" y="20" fill="#5B6573">12ch</text><text x="282" y="20" class="f" fill="#1F2937">Relay module</text><text x="560" y="20" class="f" font-size="12" fill="#22A565">✓ in config</text></g></g>
+    <g transform="translate(486 158)"><g class="row r2"><rect width="652" height="30" rx="8" fill="#F7F9FC"/><rect x="10" y="8" width="14" height="14" rx="3" fill="#18BCF2"/><path d="M13 15l3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/><text x="36" y="20" fill="#1F2937">1.21</text><text x="88" y="20" fill="#E08A00">light</text><text x="160" y="20" fill="#5B6573">0x026D</text><text x="230" y="20" fill="#5B6573">6ch</text><text x="282" y="20" class="f" fill="#1F2937">Dimmer module (6ch)</text></g></g>
+    <g transform="translate(486 194)"><g class="row r3"><rect width="652" height="30" rx="8" fill="#F7F9FC"/><rect x="10" y="8" width="14" height="14" rx="3" fill="#18BCF2"/><path d="M13 15l3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/><text x="36" y="20" fill="#1F2937">2.51</text><text x="88" y="20" fill="#9B1FB5">cover</text><text x="160" y="20" fill="#5B6573">0x02C9</text><text x="230" y="20" fill="#5B6573">2ch</text><text x="282" y="20" class="f" fill="#1F2937">Curtain module (HDL-MW02.431)</text></g></g>
+    <g transform="translate(486 230)"><g class="row r4"><rect width="652" height="30" rx="8" fill="#F7F9FC"/><rect x="10" y="8" width="14" height="14" rx="3" fill="#18BCF2"/><path d="M13 15l3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/><text x="36" y="20" fill="#1F2937">1.20</text><text x="88" y="20" fill="#0B6F92">sensor</text><text x="160" y="20" fill="#5B6573">0x0150</text><text x="230" y="20" fill="#5B6573">—</text><text x="282" y="20" class="f" fill="#1F2937">"Lounge" · Sensors-in-one (MSP07M)</text></g></g>
+    <g transform="translate(486 266)"><g class="row r5"><rect width="652" height="30" rx="8" fill="#F7F9FC"/><rect x="10" y="8" width="14" height="14" rx="3" fill="none" stroke="#B9C4D2" stroke-width="1.5"/><text x="36" y="20" fill="#1F2937">2.60</text><text x="88" y="20" fill="#8A94A3">keypad</text><text x="160" y="20" fill="#5B6573">0x00AF</text><text x="230" y="20" fill="#5B6573">—</text><text x="282" y="20" class="f" fill="#1F2937">"Lounge DLP" · tick its features below</text></g></g>
+    <g transform="translate(518 302)"><g class="row r6"><rect width="620" height="30" rx="8" fill="#FBF7FD"/><rect x="10" y="8" width="14" height="14" rx="3" fill="#18BCF2"/><path d="M13 15l3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/><text x="36" y="20" fill="#1F2937">2.60</text><text x="88" y="20" class="f" fill="#F0643C">floor heating · air conditioner · temperature sensor</text></g></g>
+    <g transform="translate(486 338)"><g class="row r7"><rect width="652" height="30" rx="8" fill="#F7F9FC"/><rect x="10" y="8" width="14" height="14" rx="3" fill="#18BCF2"/><path d="M13 15l3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/><text x="36" y="20" fill="#1F2937">1.40</text><text x="88" y="20" fill="#0B6F92">universal_switch</text><text x="282" y="20" class="f" fill="#1F2937">"Lounge IR" · 0x0517 · IR module (HDL-MIRC04.40)</text></g></g>
+    <g transform="translate(486 374)"><g class="row r8"><rect width="652" height="30" rx="8" fill="#F7F9FC"/><rect x="10" y="8" width="14" height="14" rx="3" fill="none" stroke="#B9C4D2" stroke-width="1.5"/><text x="36" y="20" fill="#1F2937">1.38</text><text x="88" y="20" fill="#8A94A3">gateway</text><text x="160" y="20" fill="#5B6573">0x1209</text><text x="230" y="20" fill="#5B6573">—</text><text x="282" y="20" class="f" fill="#8A94A3">IP gateway (HDL-MBUS01IP) · no entities</text></g></g>
+  </g>
+</svg>

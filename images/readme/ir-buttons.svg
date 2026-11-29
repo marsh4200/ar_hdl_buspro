@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="t d">
+  <title id="t">IR module buttons</title>
+  <desc id="d">Named IR buttons in Home Assistant. Pressing Lounge TV Power makes the HDL IR module fire its stored code and the TV switches on; pressing Cinema ON switches the projector on.</desc>
+  <defs>
+    <style>
+      .f{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+      .card{fill:#fff;stroke:#E3E8EF}
+      .s{font-size:13px;fill:#5B6573}
+      .row{font-size:14px;fill:#1F2937}
+      @keyframes p1{0%,5%{fill:#F7F9FC}7%,14%{fill:#E2F6FD}18%,100%{fill:#F7F9FC}}
+      @keyframes p3{0%,48%{fill:#F7F9FC}50%,57%{fill:#E2F6FD}61%,100%{fill:#F7F9FC}}
+      .r1{animation:p1 9s infinite}.r3{animation:p3 9s infinite}
+      @keyframes b1{0%,5%{fill:#fff}7%,12%{fill:#0B6F92}16%,100%{fill:#fff}}
+      @keyframes b3{0%,48%{fill:#fff}50%,55%{fill:#0B6F92}59%,100%{fill:#fff}}
+      @keyframes t1{0%,5%{fill:#0B6F92}7%,12%{fill:#fff}16%,100%{fill:#0B6F92}}
+      @keyframes t3{0%,48%{fill:#0B6F92}50%,55%{fill:#fff}59%,100%{fill:#0B6F92}}
+      .b1{animation:b1 9s infinite}.b3{animation:b3 9s infinite}.t1{animation:t1 9s infinite}.t3{animation:t3 9s infinite}
+      @keyframes w1{0%,8%{opacity:0;transform:scale(.4)}10%{opacity:1}22%{opacity:0;transform:scale(1.6)}100%{opacity:0}}
+      @keyframes w3{0%,51%{opacity:0;transform:scale(.4)}53%{opacity:1}65%{opacity:0;transform:scale(1.6)}100%{opacity:0}}
+      .wa{animation:w1 9s infinite;transform-origin:center;transform-box:fill-box}
+      .wa2{animation:w1 9s infinite;animation-delay:.25s;transform-origin:center;transform-box:fill-box}
+      .wb{animation:w3 9s infinite;transform-origin:center;transform-box:fill-box}
+      .wb2{animation:w3 9s infinite;animation-delay:.25s;transform-origin:center;transform-box:fill-box}
+      @keyframes tv{0%,20%{fill:#1E2127}23%,92%{fill:#3BA7E8}95%,100%{fill:#1E2127}}
+      .tv{animation:tv 9s infinite}
+      @keyframes tvshine{0%,20%{opacity:0}23%,92%{opacity:1}95%,100%{opacity:0}}
+      .tvs{animation:tvshine 9s infinite}
+      @keyframes beam{0%,63%{opacity:0}66%,92%{opacity:.9}95%,100%{opacity:0}}
+      .beam{animation:beam 9s infinite}
+      @keyframes ok1{0%,20%{opacity:0}23%,92%{opacity:1}95%,100%{opacity:0}}
+      @keyframes ok3{0%,63%{opacity:0}66%,92%{opacity:1}95%,100%{opacity:0}}
+      .o1{animation:ok1 9s infinite}.o3{animation:ok3 9s infinite}
+      @keyframes ir{0%,8%,22%,51%,65%,100%{fill:#5A1A1A}10%,20%,53%,63%{fill:#FF4D4D}}
+      .irled{animation:ir 9s infinite}
+    </style>
+  </defs>
+  <rect width="1200" height="460" rx="24" fill="#F7F9FC"/>
+  <rect x=".5" y=".5" width="1199" height="459" rx="24" fill="none" stroke="#E3E8EF"/>
+
+  <!-- HA buttons card -->
+  <rect class="card" x="36" y="36" width="520" height="388" rx="18"/>
+  <text class="f" x="60" y="72" font-size="17" font-weight="700" fill="#1F2937">Lounge IR</text>
+  <text class="f s" x="60" y="94">Imported by the bus scan, named from the module itself</text>
+  <g class="f">
+    <g transform="translate(60 112)"><rect class="r1" width="472" height="50" rx="12"/><circle cx="26" cy="25" r="15" fill="#E2F6FD"/><rect x="20" y="15" width="12" height="20" rx="4" fill="#0B6F92"/><circle cx="26" cy="21" r="2" fill="#fff"/><text class="row" x="52" y="30">Lounge IR Lounge TV Power</text><rect class="b1" x="388" y="11" width="72" height="28" rx="14" stroke="#0B6F92"/><text class="t1" x="424" y="30" text-anchor="middle" font-size="13" font-weight="700">PRESS</text></g>
+    <g transform="translate(60 170)"><rect width="472" height="50" rx="12" fill="#F7F9FC"/><circle cx="26" cy="25" r="15" fill="#E2F6FD"/><rect x="20" y="15" width="12" height="20" rx="4" fill="#0B6F92"/><circle cx="26" cy="21" r="2" fill="#fff"/><text class="row" x="52" y="30">Lounge IR Lounge TV Volume+</text><rect x="388" y="11" width="72" height="28" rx="14" fill="#fff" stroke="#0B6F92"/><text x="424" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#0B6F92">PRESS</text></g>
+    <g transform="translate(60 228)"><rect class="r3" width="472" height="50" rx="12"/><circle cx="26" cy="25" r="15" fill="#E2F6FD"/><rect x="20" y="15" width="12" height="20" rx="4" fill="#0B6F92"/><circle cx="26" cy="21" r="2" fill="#fff"/><text class="row" x="52" y="30">Lounge IR Cinema ON</text><rect class="b3" x="388" y="11" width="72" height="28" rx="14" stroke="#0B6F92"/><text class="t3" x="424" y="30" text-anchor="middle" font-size="13" font-weight="700">PRESS</text></g>
+    <g transform="translate(60 286)"><rect width="472" height="50" rx="12" fill="#F7F9FC"/><circle cx="26" cy="25" r="15" fill="#E2F6FD"/><rect x="20" y="15" width="12" height="20" rx="4" fill="#0B6F92"/><circle cx="26" cy="21" r="2" fill="#fff"/><text class="row" x="52" y="30">Lounge IR Cinema OFF</text><rect x="388" y="11" width="72" height="28" rx="14" fill="#fff" stroke="#0B6F92"/><text x="424" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#0B6F92">PRESS</text></g>
+    <g transform="translate(60 350)"><rect width="472" height="56" rx="12" fill="#FBF7FD" stroke="#EAD7F2"/><text x="16" y="22" font-size="12" font-weight="700" fill="#7A2190">Attribute  ir_action</text><text x="16" y="42" font-size="13" font-family="Consolas,monospace" fill="#1F2937">Lounge TV Power (universal switch 1 ON)</text></g>
+  </g>
+
+  <!-- bus to module -->
+  <path d="M556 137 H640" stroke="#B9C4D2" stroke-width="2.5" stroke-dasharray="5 6"/>
+  <path d="M556 253 H600 V170 H640" stroke="#B9C4D2" stroke-width="2.5" stroke-dasharray="5 6" fill="none"/>
+  <text class="f s" x="598" y="118" text-anchor="middle">bus</text>
+
+  <!-- IR module -->
+  <rect class="card" x="640" y="104" width="170" height="210" rx="16"/>
+  <rect x="664" y="128" width="122" height="96" rx="10" fill="#EEF1F5" stroke="#D5DBE3"/>
+  <text class="f" x="725" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#1F2937">HDL-MIRC04</text>
+  <text class="f s" x="725" y="180" text-anchor="middle">IR module · 1.40</text>
+  <circle class="irled" cx="704" cy="204" r="6"/><circle class="irled" cx="746" cy="204" r="6"/>
+  <text class="f s" x="725" y="252" text-anchor="middle">24 stored devices</text>
+  <text class="f s" x="725" y="272" text-anchor="middle">ON and OFF action</text>
+  <text class="f s" x="725" y="292" text-anchor="middle">per universal switch</text>
+
+  <!-- waves -->
+  <g fill="none" stroke="#FF4D4D" stroke-width="3" stroke-linecap="round">
+    <path class="wa" d="M836 150 q14 -16 0 -32"/>
+    <path class="wa2" d="M850 160 q24 -26 0 -52"/>
+    <path class="wb" d="M836 262 q14 16 0 32"/>
+    <path class="wb2" d="M850 252 q24 26 0 52"/>
+  </g>
+
+  <!-- TV -->
+  <rect x="900" y="58" width="250" height="150" rx="12" fill="#2B2F36"/>
+  <rect class="tv" x="912" y="70" width="226" height="126" rx="6"/>
+  <g class="tvs"><path d="M940 170 l40 -56 l30 36 l24 -24 l34 44 z" fill="#9AD6F7" opacity=".7"/><circle cx="1100" cy="96" r="12" fill="#FFE8A3"/></g>
+  <rect x="1010" y="208" width="30" height="12" fill="#2B2F36"/><rect x="984" y="220" width="82" height="6" rx="3" fill="#2B2F36"/>
+  <text class="f o1" x="1025" y="246" text-anchor="middle" font-size="14" font-weight="700" fill="#1C8A52">TV on</text>
+
+  <!-- Projector -->
+  <rect x="930" y="300" width="150" height="64" rx="14" fill="#2B2F36"/>
+  <circle cx="1052" cy="332" r="18" fill="#1E2127" stroke="#4A505A" stroke-width="3"/>
+  <circle cx="1052" cy="332" r="8" fill="#6B7280"/>
+  <path class="beam" d="M1068 320 L1176 282 L1176 384 L1068 344 Z" fill="#FFF3C4"/>
+  <rect x="950" y="320" width="50" height="6" rx="3" fill="#4A505A"/>
+  <text class="f o3" x="1005" y="400" text-anchor="middle" font-size="14" font-weight="700" fill="#1C8A52">Projector on</text>
+</svg>

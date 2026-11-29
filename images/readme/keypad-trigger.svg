@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="t d">
+  <title id="t">A spare keypad button as a Home Assistant trigger</title>
+  <desc id="d">A spare keypad button sends universal switch 200 to Home Assistant at bus address 250.250. Home Assistant confirms it, the keypad button entity toggles, the ar_hdl_buspro_keypad_button event fires and an automation turns on a scene.</desc>
+  <defs>
+    <style>
+      .f{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+      .mono{font-family:Consolas,'Liberation Mono',Menlo,monospace}
+      .card{fill:#fff;stroke:#E3E8EF}
+      .s{font-size:13px;fill:#5B6573}
+      @keyframes press{0%,8%{fill:#2E323A}10%,16%{fill:#4A505A}18%,100%{fill:#2E323A}}
+      .press{animation:press 6s infinite}
+      @keyframes led{0%,10%{fill:#3A3F48}12%,92%{fill:#18BCF2}95%,100%{fill:#3A3F48}}
+      .led{animation:led 6s infinite}
+      @keyframes go{0%,10%{opacity:0;transform:translateX(0)}12%{opacity:1}30%{opacity:1;transform:translateX(250px)}33%,100%{opacity:0;transform:translateX(250px)}}
+      .go{animation:go 6s linear infinite}
+      @keyframes ack{0%,30%{opacity:0;transform:translateX(0)}32%{opacity:1}46%{opacity:1;transform:translateX(-250px)}49%,100%{opacity:0;transform:translateX(-250px)}}
+      .ack{animation:ack 6s linear infinite}
+      @keyframes tg{0%,32%{transform:translateX(0)}35%,92%{transform:translateX(18px)}95%,100%{transform:translateX(0)}}
+      .tg{animation:tg 6s infinite}
+      @keyframes tgbg{0%,32%{fill:#C9D2DE}35%,92%{fill:#18BCF2}95%,100%{fill:#C9D2DE}}
+      .tgbg{animation:tgbg 6s infinite}
+      @keyframes ev{0%,36%{opacity:0}40%,92%{opacity:1}95%,100%{opacity:0}}
+      .ev{animation:ev 6s infinite}
+      @keyframes sc{0%,50%{opacity:0}54%,92%{opacity:1}95%,100%{opacity:0}}
+      .sc{animation:sc 6s infinite}
+    </style>
+  </defs>
+  <rect width="1200" height="340" rx="24" fill="#F7F9FC"/>
+  <rect x=".5" y=".5" width="1199" height="339" rx="24" fill="none" stroke="#E3E8EF"/>
+
+  <!-- keypad -->
+  <rect x="48" y="70" width="170" height="200" rx="18" fill="#22252B"/>
+  <g>
+    <rect x="62" y="84" width="68" height="80" rx="9" fill="#2E323A" stroke="#3A3F48"/>
+    <rect x="138" y="84" width="68" height="80" rx="9" fill="#2E323A" stroke="#3A3F48"/>
+    <rect x="62" y="174" width="68" height="80" rx="9" fill="#2E323A" stroke="#3A3F48"/>
+    <rect class="press" x="138" y="174" width="68" height="80" rx="9" stroke="#18BCF2" stroke-width="2"/>
+    <rect x="80" y="150" width="32" height="4" rx="2" fill="#18BCF2"/>
+    <rect x="156" y="150" width="32" height="4" rx="2" fill="#3A3F48"/>
+    <rect x="80" y="240" width="32" height="4" rx="2" fill="#3A3F48"/>
+    <rect class="led" x="156" y="240" width="32" height="4" rx="2"/>
+  </g>
+  <text class="f" x="133" y="296" text-anchor="middle" font-size="14" font-weight="700" fill="#1F2937">Keypad 2.8 · button 4</text>
+  <text class="f s" x="133" y="316" text-anchor="middle">a spare button, no load</text>
+
+  <!-- flow -->
+  <g class="f">
+    <path d="M230 150 H520" stroke="#B9C4D2" stroke-width="2" stroke-dasharray="4 6"/>
+    <g transform="translate(240 140)"><g class="go"><rect width="170" height="20" rx="10" fill="#9B1FB5"/><text x="85" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">universal switch 200 → 250.250</text></g></g>
+    <path d="M520 200 H230" stroke="#B9C4D2" stroke-width="2" stroke-dasharray="4 6"/>
+    <g transform="translate(450 190)"><g class="ack"><rect width="110" height="20" rx="10" fill="#18BCF2"/><text x="55" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">confirmed</text></g></g>
+    <text x="375" y="236" text-anchor="middle" class="s">Home Assistant answers at 250.250,</text>
+    <text x="375" y="254" text-anchor="middle" class="s">so the LED doesn't flash and go out</text>
+  </g>
+
+  <!-- HA -->
+  <rect class="card" x="520" y="60" width="300" height="220" rx="18"/>
+  <text class="f" x="544" y="96" font-size="16" font-weight="700" fill="#1F2937">Home Assistant</text>
+  <g class="f">
+    <rect x="544" y="112" width="252" height="52" rx="12" fill="#F7F9FC"/>
+    <text x="560" y="134" font-size="14" font-weight="600" fill="#1F2937">Keypad button 200</text>
+    <text x="560" y="152" class="s">on/off switch · toggles per press</text>
+    <rect class="tgbg" x="738" y="128" width="40" height="22" rx="11"/>
+    <g class="tg"><circle cx="749" cy="139" r="8" fill="#fff"/></g>
+    <g class="ev">
+      <rect x="544" y="176" width="252" height="88" rx="12" fill="#FBF7FD" stroke="#EAD7F2"/>
+      <text x="558" y="198" font-size="12" font-weight="700" fill="#7A2190">Event fired</text>
+      <text class="mono" x="558" y="218" font-size="12" fill="#1F2937">ar_hdl_buspro_keypad_button</text>
+      <text class="mono" x="558" y="238" font-size="12" fill="#5B6573">keypad: 2.8  button: 4</text>
+      <text class="mono" x="558" y="256" font-size="12" fill="#5B6573">switch_number: 200  state: on</text>
+    </g>
+  </g>
+
+  <!-- automation -->
+  <path d="M820 200 H880" stroke="#B9C4D2" stroke-width="2" stroke-dasharray="4 6"/>
+  <rect class="card" x="880" y="60" width="280" height="220" rx="18"/>
+  <text class="f" x="904" y="96" font-size="16" font-weight="700" fill="#1F2937">Your automation</text>
+  <text class="f mono" x="904" y="128" font-size="12" fill="#5B6573">trigger: event</text>
+  <text class="f mono" x="904" y="148" font-size="12" fill="#5B6573">  switch_number: 200</text>
+  <text class="f mono" x="904" y="168" font-size="12" fill="#5B6573">action: scene.turn_on</text>
+  <g class="sc">
+    <rect x="904" y="188" width="232" height="66" rx="12" fill="#EEF8EE"/>
+    <text class="f" x="920" y="214" font-size="14" font-weight="700" fill="#1C6B3F">Movie night</text>
+    <text class="f" x="920" y="236" font-size="12.5" fill="#1C6B3F">lights dim, curtains close, TV on</text>
+  </g>
+</svg>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="t d">
+  <title id="t">How AR HDL BUSPRO talks to your HDL system</title>
+  <desc id="d">Home Assistant sends and receives UDP on port 6000 through your HDL IP gateway onto the Buspro bus. Telegrams from a neighbouring HDL system are blocked by the source-IP filter.</desc>
+  <defs>
+    <style>
+      .f{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+      .card{fill:#fff;stroke:#E3E8EF}
+      .h{font-size:16px;font-weight:700;fill:#1F2937}
+      .s{font-size:13px;fill:#5B6573}
+      .tag{font-size:12px;font-weight:600}
+      .mod{animation:flash 4s infinite}
+      .m1{animation-delay:.9s}.m2{animation-delay:1.3s}.m3{animation-delay:1.7s}.m4{animation-delay:2.1s}.m5{animation-delay:2.5s}.m6{animation-delay:2.9s}
+      @keyframes flash{0%,100%{stroke:#E3E8EF}6%,14%{stroke:#18BCF2;stroke-width:2.5}22%{stroke:#E3E8EF;stroke-width:1}}
+      .x{animation:xb 3s infinite}
+      @keyframes xb{0%,40%{opacity:0}50%,90%{opacity:1}100%{opacity:0}}
+    </style>
+  </defs>
+  <rect width="1200" height="470" rx="24" fill="#F7F9FC"/>
+  <rect x=".5" y=".5" width="1199" height="469" rx="24" fill="none" stroke="#E3E8EF"/>
+
+  <!-- HA -->
+  <rect class="card" x="40" y="60" width="250" height="150" rx="16"/>
+  <path d="M86 92 L112 114 L106 114 L106 140 L66 140 L66 114 L60 114 Z" fill="#18BCF2"/>
+  <text class="f h" x="126" y="110">Home Assistant</text>
+  <text class="f s" x="126" y="130">AR HDL BUSPRO</text>
+  <text class="f s" x="60" y="170">Entities, automations,</text>
+  <text class="f s" x="60" y="188">AR HDL Manager</text>
+
+  <!-- LAN -->
+  <path id="lan" d="M290 135 H500" stroke="#B9C4D2" stroke-width="3" stroke-dasharray="6 6"/>
+  <text class="f tag" x="395" y="120" text-anchor="middle" fill="#0B6F92">UDP · port 6000</text>
+  <circle r="6" fill="#18BCF2"><animateMotion dur="2s" repeatCount="indefinite" path="M290 135 H500"/></circle>
+  <circle r="6" fill="#9B1FB5"><animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M500 135 H290"/></circle>
+  <text class="f s" x="395" y="160" text-anchor="middle">commands out · status back</text>
+
+  <!-- Gateway -->
+  <rect class="card" x="500" y="75" width="210" height="120" rx="16"/>
+  <rect x="520" y="97" width="58" height="34" rx="6" fill="#2B2F36"/>
+  <circle cx="532" cy="114" r="3.5" fill="#22C55E"><animate attributeName="opacity" values="1;.2;1" dur="1s" repeatCount="indefinite"/></circle>
+  <circle cx="544" cy="114" r="3.5" fill="#F59E0B"><animate attributeName="opacity" values=".2;1;.2" dur=".7s" repeatCount="indefinite"/></circle>
+  <text class="f h" x="590" y="112">IP gateway</text>
+  <text class="f s" x="590" y="130">HDL-MBUS01IP</text>
+  <text class="f s" x="520" y="170">Found for you during setup</text>
+
+  <!-- Neighbour -->
+  <rect class="card" x="880" y="60" width="280" height="110" rx="16" stroke-dasharray="6 5"/>
+  <text class="f h" x="904" y="92">Neighbour's HDL system</text>
+  <text class="f s" x="904" y="112">Another gateway on the same network</text>
+  <path d="M880 120 H716" stroke="#F0A0A0" stroke-width="2.5" stroke-dasharray="5 6"/>
+  <circle r="5.5" fill="#E5484D"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.45;1" calcMode="linear" path="M880 120 H760"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.45;.5;1" dur="3s" repeatCount="indefinite"/></circle>
+  <g class="x">
+    <circle cx="748" cy="120" r="15" fill="#FDECEC" stroke="#E5484D" stroke-width="2"/>
+    <path d="M742 114l12 12M754 114l-12 12" stroke="#E5484D" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <text class="f tag" x="904" y="150" fill="#C02A2F">Ignored: source-IP filter</text>
+
+  <!-- Bus -->
+  <path d="M605 195 V268" stroke="#9B1FB5" stroke-width="3"/>
+  <rect x="70" y="268" width="1060" height="8" rx="4" fill="#9B1FB5" opacity=".85"/>
+  <text class="f tag" x="620" y="245" fill="#7A2190">HDL Buspro bus · 9600 baud</text>
+  <circle r="6" fill="#B34FD0"><animateMotion dur="4s" repeatCount="indefinite" path="M605 195 V272 H1090" keyPoints="0;1" keyTimes="0;1"/></circle>
+  <circle r="6" fill="#B34FD0"><animateMotion dur="4s" repeatCount="indefinite" path="M605 195 V272 H110"/></circle>
+
+  <!-- Modules -->
+  <g class="f">
+    <g transform="translate(70 300)"><rect class="card mod m3" width="160" height="120" rx="14"/><rect x="14" y="16" width="28" height="36" rx="5" fill="#FFF1CC"/><path d="M28 24a7 7 0 0 0-4 12.8V40h8v-3.2A7 7 0 0 0 28 24z" fill="#F5B301"/><text class="h" x="54" y="36" font-size="15">Dimmers</text><text class="s" x="54" y="54">MDT0601 …</text><text class="s" x="14" y="92">→ dimmable lights</text></g>
+    <g transform="translate(246 300)"><rect class="card mod m2" width="160" height="120" rx="14"/><rect x="14" y="16" width="28" height="36" rx="5" fill="#E2F6FD"/><rect x="19" y="28" width="18" height="10" rx="5" fill="#18BCF2"/><circle cx="32" cy="33" r="3" fill="#fff"/><text class="h" x="54" y="36" font-size="15">Relays</text><text class="s" x="54" y="54">MR0816 …</text><text class="s" x="14" y="92">→ one switch per relay</text></g>
+    <g transform="translate(422 300)"><rect class="card mod m1" width="160" height="120" rx="14"/><rect x="14" y="16" width="28" height="36" rx="5" fill="#F1E6F7"/><path d="M19 22h18M21 22v24M35 22v24" stroke="#9B1FB5" stroke-width="2.4" fill="none"/><text class="h" x="54" y="36" font-size="15">Curtains</text><text class="s" x="54" y="54">MW02 · MWM</text><text class="s" x="14" y="92">→ covers with position</text></g>
+    <g transform="translate(598 300)"><rect class="card mod m4" width="160" height="120" rx="14"/><rect x="14" y="16" width="28" height="36" rx="5" fill="#2B2F36"/><rect x="18" y="21" width="20" height="12" rx="2" fill="#4FC3F7"/><text class="h" x="54" y="36" font-size="15">Panels</text><text class="s" x="54" y="54">DLP · Granite</text><text class="s" x="14" y="92">→ climate, sensors</text></g>
+    <g transform="translate(774 300)"><rect class="card mod m5" width="160" height="120" rx="14"/><circle cx="28" cy="34" r="16" fill="#E3F6EC"/><circle cx="28" cy="34" r="6" fill="#22A565"/><text class="h" x="54" y="36" font-size="15">Sensors</text><text class="s" x="54" y="54">MSP07M …</text><text class="s" x="14" y="92">→ motion, temp, lux</text></g>
+    <g transform="translate(950 300)"><rect class="card mod m6" width="180" height="120" rx="14"/><rect x="14" y="16" width="28" height="36" rx="5" fill="#2B2F36"/><rect x="18" y="22" width="9" height="11" rx="2" fill="#3A3F48"/><rect x="29" y="22" width="9" height="11" rx="2" fill="#3A3F48"/><rect x="18" y="35" width="9" height="11" rx="2" fill="#3A3F48"/><rect x="29" y="35" width="9" height="11" rx="2" fill="#3A3F48"/><rect x="19.5" y="30" width="6" height="1.6" fill="#18BCF2"/><text class="h" x="54" y="36" font-size="15">Keypads · IR</text><text class="s" x="54" y="54">MIRC04 · wall</text><text class="s" x="14" y="92">→ LED sync, buttons</text></g>
+  </g>
+  <text class="f s" x="600" y="448" text-anchor="middle">One scan finds every module on the bus and turns each channel into its own entity.</text>
+</svg>

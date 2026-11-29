@@ -1,100 +1,131 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/hdl_ha_logo_bounce.png" width="600" alt="AR HDL BUSPRO: HDL Buspro for Home Assistant" />
+  <img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/readme/hero.svg?sanitize=true" width="100%" alt="AR HDL BUSPRO: Home Assistant and an HDL Buspro bus connected by a live data line">
 </p>
 
 <h1 align="center">HDL Buspro &amp; Wireless Buspro for Home Assistant</h1>
 
 <p align="center">
-  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=marsh4200&repository=ar_hdl_buspro&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Add to HACS"></a>
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=marsh4200&repository=ar_hdl_buspro&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and add this repository to HACS"></a>
 </p>
 
 <p align="center">
-  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
-  <a href="https://github.com/marsh4200/ar_hdl_buspro/releases"><img src="https://img.shields.io/github/v/release/marsh4200/ar_hdl_buspro" alt="GitHub release"></a>
-  <img src="https://img.shields.io/badge/Home%20Assistant-2024.4%2B-18BCF2.svg" alt="Home Assistant 2024.4+">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-proprietary-8C00AA.svg" alt="License"></a>
+  <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge" alt="HACS Custom"></a>
+  <a href="https://github.com/marsh4200/ar_hdl_buspro/releases"><img src="https://img.shields.io/github/v/release/marsh4200/ar_hdl_buspro?style=for-the-badge&color=9B1FB5" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Home%20Assistant-2024.6%2B-18BCF2.svg?style=for-the-badge" alt="Home Assistant 2024.6 or newer">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-proprietary-8C00AA.svg?style=for-the-badge" alt="Proprietary licence"></a>
 </p>
 
 <p align="center">
   <b>Point it at your gateway, press <i>Scan bus</i>, tick what you want. Done.</b><br>
-  Lights, relays, curtains, floor heating, AC, sensors, dry contacts and wireless panels, all set up from the UI.<br>
-  No YAML. No hunting for addresses.
+  Lights, relays, curtains, floor heating, AC, sensors, keypads, IR remotes and wireless panels, all from the Home Assistant UI.<br>
+  No YAML. No address hunting. No HDL software on site.
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> ·
-  <a href="#set-up-in-7-steps">Set up</a> ·
-  <a href="#features">Features</a> ·
-  <a href="#reference">Reference</a> ·
-  <a href="#troubleshooting">Troubleshooting</a> ·
-  <a href="#licensing">Licensing</a>
+  <a href="#-install"><b>Install</b></a> ·
+  <a href="#-set-up-in-7-steps"><b>Set up</b></a> ·
+  <a href="#-guides"><b>Guides</b></a> ·
+  <a href="#-reference"><b>Reference</b></a> ·
+  <a href="#-troubleshooting"><b>Troubleshooting</b></a> ·
+  <a href="#-faq"><b>FAQ</b></a> ·
+  <a href="#-licensing"><b>Licensing</b></a>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/overview-dashboard.png" width="860" alt="Lights, relays, curtains, floor heating, AC and sensors from an HDL Buspro bus in Home Assistant">
+  <img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/overview-dashboard.png" width="100%" alt="Lights, relays, curtains, floor heating, AC and sensors from an HDL Buspro bus in Home Assistant">
 </p>
 
 ---
 
-## Why AR HDL BUSPRO
+## 🆕 What's new in 6.0
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 📺 IR remotes become named buttons
+The scan reads your HDL IR module's stored devices and names a button for every action: *Lounge TV Power*, *Cinema ON*. Press once and the code fires.
+<br>→ [IR modules guide](#-ir-modules-tv-projector-and-more)
+
+</td>
+<td width="50%" valign="top">
+
+### 🔆 Keypad brightness
+The AR HDL Manager now sets each keypad's **status LEDs** and **backlight**, with a live preview that dims as you drag.
+<br>→ [AR HDL Manager guide](#-ar-hdl-manager-keypad-colours-and-brightness)
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 💡 LEDs that keep up with *All off*
+Keypad LED updates now go out through one paced queue, so switching 20 lights at once no longer leaves LEDs lit over dark rooms.
+<br>→ [Keypad LED sync guide](#-keypad-led-sync)
+
+</td>
+<td valign="top">
+
+### 🧭 Clearer device editing
+Every entry says what it is (*Lounge MSP07M · Motion · 1.20 · polls every 2 s*), and the form is split into tidy sections with polling advice.
+<br>→ [Editing guide](#%EF%B8%8F-adding-and-editing-devices)
+
+</td>
+</tr>
+</table>
+
+Also: Home Assistant 2026.11 climate compatibility, and no more startup "blocking call" warning. Full notes on the [releases page](https://github.com/marsh4200/ar_hdl_buspro/releases).
+
+---
+
+## ✨ Why AR HDL BUSPRO
 
 | Feature | What it does |
 |---|---|
-| 🔍 **One scan finds everything** | Every device on the bus is found, named and classified for you. Self-describing hardware reports its own type and channel layout; everything else is matched against a built-in catalogue of **~1,800 HDL device types** |
-| 📡 **Finds your gateway** | A broadcast probe on UDP/6000 lists every HDL gateway on the wire, even across IP subnets on the same switch |
-| ✂️ **One entity per channel** | A 12-channel relay becomes 12 switches, a 6-channel dimmer 6 lights, a 2-curtain module 2 covers |
-| 💡 **Keypad LEDs stay in step** | Button LEDs follow their relays, even when the relay is switched from Home Assistant |
-| 🔘 **Spare buttons become triggers** | Point any free keypad button at Home Assistant and use it in automations |
-| 🛡️ **Ignores the neighbours** | Only telegrams from *your* gateway are processed, so other HDL systems on a shared network never leak in |
-| 🔁 **Self-healing** | Automatic reconnect with backoff; quiet devices aren't polled forever |
+| 🔍 **One scan finds everything** | Every device on the bus is found, named and classified. Self-describing hardware reports its own type and channel layout; everything else is matched against a built-in catalogue of **~1,800 HDL device types**. |
+| 📡 **Finds your gateway** | A broadcast probe on UDP 6000 lists every HDL gateway on the network, even across IP subnets on the same switch. |
+| ✂️ **One entity per channel** | A 12-channel relay becomes 12 switches, a 6-channel dimmer 6 lights, a 2-curtain module 2 covers, ready to rename. |
+| 💡 **Keypad LEDs stay in step** | Button LEDs follow their relays, even when the relay is switched from Home Assistant, and even on *All off*. |
+| 🎨 **AR HDL Manager** | Set every keypad button's LED colours and brightness from a sidebar page, and save them to the keypad itself. |
+| 🔘 **Spare buttons become triggers** | Point a free keypad button at Home Assistant and use it in any automation. |
+| 📺 **IR remotes as buttons** | TV, projector, set-top box and AC codes stored in an HDL IR module, named and one press away. |
+| 🛡️ **Ignores the neighbours** | Only telegrams from *your* gateway are used, so another HDL system on a shared network never leaks in. |
+| 🔁 **Self-healing** | Automatic reconnect with backoff; quiet devices aren't polled forever. |
 
 Part of the **1PM-HDL** suite · [1pm.co.za](https://www.1pm.co.za/)
 
-<details>
-<summary><b>🆕 What's new in 5.0.11</b></summary>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/readme/how-it-works.svg?sanitize=true" width="100%" alt="Home Assistant talks UDP on port 6000 to your HDL IP gateway, which drives the Buspro bus; a neighbour's gateway is ignored by the source-IP filter">
+</p>
 
-- **Automatic device identification.** Supported HDL hardware now describes itself during the bus scan (what it is and how many relays, dimmers, curtains or inputs it has), and a built-in catalogue of ~1,800 HDL device types names and classifies everything else. Silent relay and dimmer modules import all their channels, not just channel 1.
-- **Keypad buttons in Home Assistant.** A spare keypad button (one with no relay behind it) can be programmed to talk to Home Assistant, appearing as an on/off switch and firing an event on every press. See [Keypad buttons in Home Assistant](#keypad-buttons-in-home-assistant).
-- **Keypad LED sync.** Keypad button LEDs now follow the relays they control, even when the relay is switched from Home Assistant. Works for wired keypads and Buspro wireless panels. See [Keypad LED sync](#keypad-led-sync).
-- **Humidity on touch panels.** Granite Display and 4" touch panels now report humidity as well as temperature, and both sensors are added automatically when the panel is imported.
-- **Wall panels import their sensors and climate.** DLP, Enviro, Granite and "with temperature" panels list their temperature sensor, floor heating and AC as separate lines in the scan, instead of being skipped as keypads.
-- **HDL-MRCU home control unit** imports its 4 dimmer channels as dimmable lights automatically.
-- **Wireless Buspro panels** import their built-in relays, and the 1-relay and 3-relay versions of `0x13C2` are told apart when the panel reports its relay count.
-- **Corrected device types.** `0x0011` is a 6-channel 0-10V dimmer, `0x0141` a 12-in-1 sensor, `0x1209` / `0x120B` IP gateways and `0x0457` a logic module. Gateways and logic modules are labelled and left out of import.
-- **Less bus traffic.** Devices that never answer a status request are no longer asked every 20 seconds forever: they get a few quick retries, then a slow background check.
+## 🧩 Supported hardware
 
-Sorry to anyone who had devices come in as the wrong type on earlier versions. See [Upgrading](#upgrading) for how to bring an existing install up to date.
-
-</details>
-
-## Supported hardware
-
-| Platform | HDL hardware | Notes |
+| Platform | HDL hardware | You get |
 |---|---|---|
-| **Light** | Dimmer modules (MDT0601, MD0602, MRDA06 0-10V, …), MRCU dimmer channels, relay channels, DALI / DALI-2 controllers | Dimmable or on/off, ramp time, keypad LED sync, [colour lights](#colour-lights-rgb-groups-and-dali-2) |
-| **Switch** | Relay modules (MR0410, MR0816, MR1210, MR1616, …), MRCU relays, Buspro wireless panels with built-in relays | One entity per relay channel, keypad LED sync |
-| **Cover** | Curtain modules (MW02 / MWM / MVSM families) **and** relay-pair curtains | Open / close / stop plus position: real on HDL curtain motors, estimated elsewhere |
-| **Climate** | Floor heating (DLP panels), AC via an IR module, a touch panel or a DLP panel | See [Air conditioning](#air-conditioning) |
-| **Sensor** | 12-in-1, 8-in-1, 7-in-1 / MSP07M, HDL presence sensors (MSMW24BP), temperature sensors, touch-panel temperature and humidity | Broadcast plus optional polling |
-| **Binary sensor** | Motion, dry-contact zones, universal switches, channel status | One entity per dry-contact zone |
-| **Universal switch** | IR modules (HDL-MIRC04.40) and any universal-switch number | On/off switch, or a press-once button - see [IR modules](#ir-modules-tv-projector-and-other-ir-devices) |
-| **Keypad button** | Any spare keypad button sending a universal switch to Home Assistant | On/off switch + press event |
+| 💡 **Light** | Dimmer modules (MDT0601, MD0602, MRDA06 0-10V, …), MRCU dimmer channels, relay channels, DALI / DALI-2 controllers | Dimmable or on/off, ramp time, keypad LED sync, [colour lights](#-colour-lights-rgb-groups-and-dali-2) |
+| 🔌 **Switch** | Relay modules (MR0410, MR0816, MR1210, MR1616, …), MRCU relays, Buspro wireless panels with built-in relays | One entity per relay channel, keypad LED sync |
+| 🪟 **Cover** | Curtain modules (MW02 / MWM / MVSM families) **and** relay-pair curtains | Open / close / stop plus position: real on HDL curtain motors, estimated elsewhere |
+| 🌡️ **Climate** | Floor heating (DLP panels and MFH06 modules), AC via an IR module, a touch panel or a DLP panel | See [Air conditioning and floor heating](#%EF%B8%8F-air-conditioning-and-floor-heating) |
+| 📈 **Sensor** | 12-in-1, 8-in-1, 7-in-1 / MSP07M, HDL presence sensors (MSMW24BP), temperature sensors, touch-panel temperature and humidity | Broadcast plus optional polling |
+| 🚶 **Binary sensor** | Motion and presence, dry-contact zones, universal switches, channel status | One entity per dry-contact zone |
+| 🎛️ **Universal switch** | Any universal-switch number, including IR modules (HDL-MIRC04.40) | An on/off switch, or a press-once **button** |
+| 🔘 **Keypad button** | Any spare keypad button sending a universal switch to Home Assistant | An on/off switch plus a press event |
 
 ---
 
-## Install
+## 📦 Install
 
 **HACS (recommended)**
 
-1. HACS → **Integrations** → ⋮ → **Custom repositories**
-2. Add `https://github.com/marsh4200/ar_hdl_buspro` as an **Integration**
-3. Install **AR HDL BUSPRO**, then restart Home Assistant
-
-Or use the **Add to HACS** button at the top of this page.
+1. Press the **Add to HACS** button at the top of this page, or in HACS open ⋮ → **Custom repositories** and add `https://github.com/marsh4200/ar_hdl_buspro` as an **Integration**.
+2. Install **AR HDL BUSPRO**.
+3. Restart Home Assistant.
 
 **Manual:** copy `custom_components/ar_hdl_buspro` into your `config/custom_components/` folder and restart Home Assistant.
 
-## Set up in 7 steps
+**You'll need:** Home Assistant 2024.6 or newer, an HDL Buspro IP gateway (for example HDL-MBUS01IP) on the same network, and a licence (requested from inside the integration; see [Licensing](#-licensing)).
+
+## 🚀 Set up in 7 steps
 
 From nothing to a working system in about five minutes.
 
@@ -106,9 +137,9 @@ From nothing to a working system in about five minutes.
 
 ### 2. Pick your gateway
 
-Every HDL gateway that answers on UDP/6000 is listed with the number of bus devices it heard, so on a site with several gateways the busy one is obvious. Use **Scan again** if the gateway was still booting, or **Enter address manually** if broadcasts are blocked.
+Every HDL gateway that answers on UDP 6000 is listed with the number of bus devices it heard, so on a site with several gateways the busy one is obvious. Use **Scan again** if the gateway was still booting, or **Enter address manually** if broadcasts are blocked.
 
-On the next screen the port is normally `6000`, and *Local IP* stays blank unless you need to bind to a specific interface.
+On the next screen the port is normally `6000`, and *Local IP* stays blank unless you need to bind to a specific network interface.
 
 <p align="center"><img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/setup-2-gateway.png" width="520" alt="Gateway picker listing detected HDL Buspro gateways with bus device counts"></p>
 
@@ -132,7 +163,7 @@ The hub appears straight away under **Hubs**. Click the ⚙️ **gear**: everyth
 | **Detect gateway on the network** | Re-run the probe (new DHCP lease, moved VLAN) |
 | **Scan bus for devices** | ⬅️ **Start here** |
 | **Add a device** | Manual entry for anything the scan can't reach |
-| **Edit a device** | Rename, channel, dimmable, curtain, keypad LEDs, presets… |
+| **Edit a device** | Rename, channel, polling, keypad LEDs, button or switch… |
 | **Remove devices** | Tick and remove several at once (hardware untouched) |
 
 </td>
@@ -145,7 +176,7 @@ The hub appears straight away under **Hubs**. Click the ⚙️ **gear**: everyth
 
 | Duration | When to use it |
 |---|---|
-| **10–15 s** | Quick re-scan after adding a module or two (default) |
+| **10–15 s** | Quick re-scan after adding a module or two (15 s is the default) |
 | **30 s** | First scan on a normal house |
 | **45–60 s** | Large sites. Press a few keypad buttons and dim some lights while it runs |
 
@@ -153,7 +184,7 @@ Longer is never wrong, it just costs you the wait.
 
 ### 6. Let it work
 
-A live countdown runs while the bus is listened to. At `0s` it switches to **confirming**: every device found is asked directly for its channel count, identity and keypad programming. That takes a few extra seconds and is time-capped on very large buses.
+A live countdown runs while the bus is listened to. At `0s` it switches to **confirming**: every device found is asked directly for its channel count, identity, keypad programming and IR actions. That takes a few extra seconds and is time-capped on very large buses.
 
 <p align="center"><img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/setup-6-progress.png" width="780" alt="Bus scan countdown, then confirming channel counts"></p>
 
@@ -168,36 +199,48 @@ Each line shows the **bus address** (subnet.device), **type**, **HDL type code**
 - **Split channels** (on by default) turns each channel into its own entity so you can name every load.
 - **Dimmer type codes**: if a dimmer came in as a switch, put its code here (e.g. `0x0269`). It's remembered for good.
 
-Submit, and your HDL system is in Home Assistant. Nothing is overwritten or deleted, so you can re-scan any time.
+Submit, and your HDL system is in Home Assistant. 🎉 Nothing is overwritten or deleted, so you can re-scan any time.
+
+> **Next:** set up the [AR HDL Manager](#-ar-hdl-manager-keypad-colours-and-brightness) for keypad colours, and check your [sensor polling](#-sensors-and-polling).
 
 ---
 
-## Features
+## 📚 Guides
 
-### Finding your gateway
+| | Guide | |
+|---|---|---|
+| 🔍 | [The bus scan](#-the-bus-scan) | How devices are found and identified |
+| ✏️ | [Adding and editing devices](#%EF%B8%8F-adding-and-editing-devices) | Manual entries, the edit form, removing |
+| 📈 | [Sensors and polling](#-sensors-and-polling) | Motion, temperature, lux, humidity, and how often to ask |
+| 🎨 | [AR HDL Manager](#-ar-hdl-manager-keypad-colours-and-brightness) | Keypad LED colours and brightness |
+| 💡 | [Keypad LED sync](#-keypad-led-sync) | LEDs that follow their lights |
+| 🔘 | [Keypad buttons in Home Assistant](#-keypad-buttons-in-home-assistant) | Spare buttons as automation triggers |
+| 📺 | [IR modules](#-ir-modules-tv-projector-and-more) | TV, projector and AC codes as buttons |
+| 🌡️ | [Air conditioning and floor heating](#%EF%B8%8F-air-conditioning-and-floor-heating) | DLP, IR module, touch panel, MFH06 |
+| 🪟 | [Curtains](#-curtains) | Position, travel timer, relay pairs |
+| 🌈 | [Colour lights](#-colour-lights-rgb-groups-and-dali-2) | RGB / RGBW groups and DALI-2 |
+| 📶 | [Wireless panels](#-buspro-wireless-panels) | Panels with built-in relays |
+| 📡 | [Finding your gateway](#-finding-your-gateway) | Detection, VLANs, neighbours |
 
-You never need to know the gateway's IP up front. HDL gateways broadcast on UDP `6000` to `255.255.255.255`, which crosses IP subnets as long as the devices share an L2 switch.
+### 🔍 The bus scan
 
-- **During setup**, a broadcast probe lists every gateway that answers.
-- **Later**, *Configure → Detect gateway on the network* runs the same probe. Handy after a new DHCP lease, a VLAN move, or on a site you didn't install.
+<p align="center"><img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/readme/bus-scan.svg?sanitize=true" width="100%" alt="The four scan phases tick off while discovered devices appear in the results list"></p>
 
-> **Several HDL systems on one network?** Detection lists them all. Once you pick one, the source-IP filter ignores the others, so neighbouring installations never leak into your entities.
-
-### The bus scan
-
-Scan results are grouped by type: Dimmers, Colour lights, Relays, Curtains, Climate, Sensors, Dry contact inputs, Keypads and panels, Gateways and logic. Open a group and tick what to import, or switch on *Select everything in this group*.
-
-No need to walk the site writing down subnet, device and channel numbers: the integration interrogates the bus for you. The scan runs in four phases, each time-capped:
+No need to walk the site writing down subnet, device and channel numbers: the integration asks the bus for you. The scan only sends **read** requests, runs in four time-capped phases, and changes nothing on your system.
 
 | Phase | What happens |
 |---|---|
-| **1. Broadcast discovery** | Every 2.5 s a round of read requests covers every device class (channel status, sensors, motion, panel temperature, floor heating, dry contacts, universal switches, curtains, device name, and HDL's "read device module" `0xE548`). All other traffic in the window is harvested too |
-| **2. Directed follow-up** | Most relay and dimmer modules only answer a channel-status read sent to their own address, so each device found is asked for its channel count |
-| **3. Identification** | Anything that hasn't described itself is asked what it is, and its name (the device's own remark) is read so entities carry real names |
-| **4. Keypad programming** | Keypads and panels are asked what each button does, so relays can be linked for [Keypad LED sync](#keypad-led-sync) |
+| **1. Broadcast discovery** | Every 2.5 s a round of read requests covers every device class (channel status, sensors, motion, panel temperature, floor heating, dry contacts, universal switches, curtains, device name, and HDL's "read device module" `0xE548`). All other traffic in the window is harvested too. |
+| **2. Directed follow-up** | Most relay and dimmer modules only answer a channel-status read sent to their own address, so each device found is asked for its channel count. |
+| **3. Identification** | Anything that hasn't described itself is asked what it is, and its name (the device's own remark) and channel names are read, so entities carry real names. |
+| **4. Keypads and IR modules** | Keypads and panels are asked what each button does, so relays can be linked for [LED sync](#-keypad-led-sync). IR modules are asked for their stored devices and actions, for [named buttons](#-ir-modules-tv-projector-and-more). |
+
+Results are grouped: Dimmers, Colour lights, Relays, Curtains, Climate, Sensors, Dry contact inputs, Keypads and panels, Gateways and logic. Open a group and tick what to import, or switch on *Select everything in this group*.
+
+**Channel names from HDL Studio** are read during the scan and shown in brackets: in the picker, in each switch and light's name (e.g. `2.2 Channel 2 (Entrance light)`), and as a read-only `channel_remark` attribute. The entity ID stays on the base name (e.g. `switch.2_2_channel_2`) and never carries the remark.
 
 <details>
-<summary><b>How a device is identified</b></summary>
+<summary><b>🔬 How a device is identified</b></summary>
 
 <br>
 
@@ -228,7 +271,7 @@ Unknown hardware falls back to a switch on channel 1: never lost, always editabl
 </details>
 
 <details>
-<summary><b>Reading the results list</b></summary>
+<summary><b>📋 Reading the results list</b></summary>
 
 <br>
 
@@ -258,7 +301,7 @@ Each feature imports as its own entity and shows `✓ in config` once it's in.
 </details>
 
 <details>
-<summary><b>Split channels, dimmers, keypads and re-scanning</b></summary>
+<summary><b>✂️ Split channels, dimmers, keypads and re-scanning</b></summary>
 
 <br>
 
@@ -266,34 +309,116 @@ Each feature imports as its own entity and shows `✓ in config` once it's in.
 
 **Dimmer imported as a switch?** Most dimmers are recognised from the catalogue. If one still lands as a switch, copy its type code from the results (e.g. `0x0269`) into **Dimmer type codes** (comma-separated for several: `0x0269, 0x0602`) and import. The codes are remembered permanently for every future scan on this entry.
 
-**Plain keypads** are labelled `buttons only, no entities`. Their presses act on the loads you *did* import, and their LEDs are kept in step by [Keypad LED sync](#keypad-led-sync). **Buspro wireless panels** are the exception: they have relays built in, so they import as switches. **Gateways and logic modules** are labelled `no entities`.
+**Plain keypads** are labelled `buttons only, no entities`. Their presses act on the loads you *did* import, and their LEDs are kept in step by [Keypad LED sync](#-keypad-led-sync). **Buspro wireless panels** are the exception: they have relays built in, so they import as switches. **Gateways and logic modules** are labelled `no entities`.
 
 **Re-scanning is always safe.** Import never deletes or overwrites a device. Existing (subnet, device, channel) combinations are skipped, and each scan refreshes keypad LED links for the keypads it could read.
 
 </details>
 
-### AR HDL Manager: keypad LED colours
+### ✏️ Adding and editing devices
 
-A new **AR HDL Manager** page in the Home Assistant sidebar (admins only) sets the LED colour of each keypad button, for on and for off.
+Everything the scan does you can do by hand, and everything it imports you can refine, under **Configure**.
 
-- **Scan bus for keypads** finds the keypads that have adjustable colours. Tick the ones you want and add them to the manager; they stay there after a restart. This scan is separate from the hub's own device scan and adds no entities.
-- Each keypad is drawn with its buttons. Pick a button, choose its on and off colour, and press **Save to keypad**. Nothing is written until you save, and **Read from keypad** shows what the keypad holds now.
-- **Show on / off, on the keypad** lights that button's LED in either state so you can check the colour on the wall. It switches nothing.
-- **Brightness** sets the keypad's **status LEDs** and **backlight** (0-100 %), with the preview dimming as you drag. It uses the same setting HDL Studio does and writes back the panel's other settings (such as the button lock) unchanged. Panels with no backlight show only the status-LED slider; a panel that doesn't report a brightness setting shows none.
-- Keypads without a colour setting are listed by the scan but can't be added.
+<p align="center"><img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/readme/edit-device.svg?sanitize=true" width="100%" alt="The Edit a device list naming every entry by what it is, and the edit form split into sections with a polling note"></p>
 
-### Keypad LED sync
+**Edit a device, step by step**
+
+1. **Configure → Edit a device.** Every entry is labelled by what it is, its address and, for sensors, its polling: `Lounge MSP07M · Motion · 1.20 · polls every 2 s`. A physical device's entities sit together, motion first, so the three or four entities of one multisensor are easy to tell apart.
+2. **Pick one.** The form opens in sections:
+   - **Name and address**: friendly name, subnet, device, channel or number.
+   - **Settings**: what this entity does (sensor kind, dimmable, curtain mode, show as switch or button, keypad LED buttons…).
+   - **Polling**: the scan interval, for sensors and binary sensors.
+   - **Advanced** (folded): hardware variant, motion byte, temperature channel and similar fine-tuning.
+3. **Only what applies is shown.** A light-level sensor doesn't show the temperature offset or Fahrenheit option; a motion sensor doesn't show a sub number. Hidden values are kept, not lost.
+4. **Read the polling note** at the top of a sensor's form. It tells you which entity keeps that sensor up to date, and warns when several poll or none do. See [Sensors and polling](#-sensors-and-polling).
+5. **Submit.** The integration reloads with the change.
+
+**Add a device** offers light, RGB / RGBW light, switch, universal switch, cover, climate, sensor, binary sensor and keypad button, each with its own form. **Remove devices** lets you tick several and remove them together; the hardware is never touched.
+
+### 📈 Sensors and polling
+
+Multisensors import as a **bundle** of entities under one device:
+
+| Hardware | Readings |
+|---|---|
+| 12-in-1 (HDL-MS12.2C) | Temperature, lux, motion |
+| 8-in-1 (HDL-MS08M.2C) | Temperature, lux, motion |
+| 7-in-1 / MSP07M sensors-in-one | Temperature, lux, motion, humidity (when reported) |
+| HDL presence sensor (MSMW24BP family) | Temperature, lux, presence (occupancy) |
+| Granite Display / 4" touch panels | Temperature and **humidity** |
+| HDL-MTS04 temperature sensor | Temperature |
+
+Touch panels report humidity through HDL's analog-value read, the same way HDL's own software does; importing a Granite Display adds both sensors. By hand: *Add a device → Sensor*, sensor kind **humidity**, hardware variant **panel**. Every sensor exposes `last_telegram` and `raw_payload` attributes so you can see exactly what the hardware sent.
+
+<p align="center"><img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/readme/sensor-polling.svg?sanitize=true" width="100%" alt="The motion entity polls every 2 seconds and one reply updates motion, temperature, light level and humidity"></p>
+
+**How polling works.** The 7-in-1, 8-in-1 and MSP07M don't report a motion trip the moment it happens, so one entity asks the sensor for its status on a timer: the **scan interval**. The reply carries motion, temperature, light level and humidity together and updates **every** entity of that sensor. So one poller per physical sensor is all you need.
+
+| Entity | A scan sets | Recommended | Why |
+|---|---|---|---|
+| **Motion** (the poller) | 2 s | **2–5 s** | This is how quickly motion is seen |
+| **Temperature, light level, humidity** | 60 s | **0** (push only) | Already updated by the motion entity's reply; their own poll is extra bus traffic |
+| **Added by hand** | 0 | Set one on the Motion entity | With nothing polling, a sensor only updates when it reports by itself |
+
+> ⚠️ **Never set every entity of a multisensor to 0.** Nothing would poll, and motion would only move when the sensor happens to report.
+
+**Many sensors?** Each poll is a request and a reply on the same 9600-baud bus that carries your switching and keypad LEDs. Roughly, for 11 multisensors:
+
+| Motion interval | Bus frames per second | Share of the bus (approx.) | Slowest motion response |
+|---|---|---|---|
+| 2 s | ~11 | ~22 % | 2 s |
+| 3 s | ~7 | ~15 % | 3 s |
+| 5 s | ~4 | ~9 % | 5 s |
+
+A good mix: **2 s** where motion switches lights (hallways, stairs, bathrooms), **5 s** where the sensor mainly gives presence, temperature or light level. Set it per sensor under **Edit a device → the Motion entity → Polling**.
+
+### 🎨 AR HDL Manager: keypad colours and brightness
+
+<p align="center"><img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/readme/manager.svg?sanitize=true" width="100%" alt="The AR HDL Manager page: a keypad drawn with its buttons, a button's on colour changing, and brightness sliders dimming the preview"></p>
+
+A sidebar page for Home Assistant admins that sets each keypad button's LED colours and the keypad's brightness, and saves them **to the keypad itself**, so they stay even without Home Assistant.
+
+**Add your keypads**
+
+1. Open **AR HDL Manager** in the Home Assistant sidebar.
+2. Press **Scan bus for keypads**. It finds the keypads that have adjustable colours. This scan is separate from the hub's device scan and adds no entities.
+3. Tick the keypads you want and press **Add to manager**. They stay there after a restart. Use **Rename** to give each one a friendly name, or **Remove** to take it off the list.
+
+**Set button colours**
+
+1. Pick a keypad, then click a button on the drawing. **Read from keypad** loads what the keypad holds now.
+2. Give the button a **Name** (shown on the drawing), then choose its **On colour** and **Off colour** with the picker, a hex code or a swatch.
+3. **Show on, on the keypad** / **Show off, on the keypad** lights that LED on the wall in either colour so you can check it in the room. It switches nothing.
+4. **Copy to all buttons** applies this button's colours to every button (on a DLP, to every button on this page).
+5. **Preview all on** / **Preview all off** changes only the on-screen drawing.
+6. Press **Save to keypad**. Nothing is written until you do; the button shows how many changes are waiting.
+
+**Set brightness**
+
+1. Under **Brightness**, drag **Status LEDs** and **Backlight** (0–100 %). The drawing dims as you drag.
+2. Press **Save brightness**, or **Undo** to go back.
+3. Press **Read from keypad** afterwards to confirm the panel kept the new levels.
+
+> Brightness uses the same setting as HDL Studio. Only the two levels change: the panel's other settings in the same block (such as its button lock) are written back exactly as read. Panels without a backlight show only the status-LED slider; a panel that doesn't report a brightness setting shows none. Keypads without a colour setting are listed by the scan but can't be added.
+
+### 💡 Keypad LED sync
+
+<p align="center"><img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/readme/led-sync.svg?sanitize=true" width="100%" alt="Before 6.0 two keypad LEDs stay lit after All off; now every LED follows its light"></p>
 
 An HDL keypad's button LED shows the button's own state, not the relay's. Switch the relay from Home Assistant, another keypad or HDL logic, and the LED goes out of step. AR HDL BUSPRO fixes that automatically:
 
 - **The bus scan reads each keypad's button programming** (wired keypads and wireless panels) and links every button that switches a **single** relay or dimmer channel to that entity.
 - **Whenever the channel changes**, from anywhere, the linked LEDs are set to match.
-- **All on / all off stays in step.** Every LED update on a hub goes through one paced queue, one frame at a time, after the relay commands. Each button gets its latest state, so a burst of 20 lights can no longer overrun the gateway and leave LEDs lit over dark lights. A button linked to two lights stays lit while either is on.
+- **All on / all off stays in step.** Every LED update on a hub goes through one paced queue: one frame at a time, after the relay commands, always with each button's latest state. A burst of 20 lights can no longer overrun the gateway.
+- **A button linked to two lights** stays lit while either is on.
 - Buttons that drive **several** channels (an "all lights" button) are left unlinked. A wireless panel whose buttons can't be read falls back to button N = relay N.
+
+**Check or change a link**
 
 <p align="center"><img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/keypad-led-buttons.png" width="520" alt="Edit a device with the Keypad LED buttons field"></p>
 
-Links live under **Configure → Edit a device → Keypad LED buttons** as `subnet.device:button`, comma-separated. Add, change or clear them any time; leave it empty to turn sync off for that entity.
+1. **Configure → Edit a device →** the light or relay.
+2. In **Keypad LED buttons**, enter `subnet.device:button`, comma-separated. Leave it empty to turn sync off for that entity.
 
 ```
 2.1:2              # button 2 on the panel at 2.1
@@ -304,21 +429,23 @@ Links live under **Configure → Edit a device → Keypad LED buttons** as `subn
 
 > **LED sync runs in Home Assistant.** If Home Assistant is off, panels go back to plain HDL behaviour.
 
-### Keypad buttons in Home Assistant
+### 🔘 Keypad buttons in Home Assistant
+
+<p align="center"><img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/readme/keypad-trigger.svg?sanitize=true" width="100%" alt="A spare keypad button sends a universal switch to Home Assistant at 250.250, an event fires and an automation runs a scene"></p>
 
 A keypad often has more buttons than loads. A spare button can become a **trigger for Home Assistant**: it shows up as an on/off switch, toggles with each press, and fires an event for your automations. Home Assistant answers on the bus at its own address, **`250.250`**.
 
-**1. On the keypad**, the spare button needs to send a **Universal Switch** to **`250.250`** with a free switch number, e.g. **200** (a different number per button). Ask whoever programmed your HDL system to set this up.
+**Set it up**
 
-**2. In Home Assistant**, run **Scan bus for devices**. The scan reads the button's programming and creates a **keypad button** entity, already linked to its LED. Or add it by hand: *Add a device → Keypad button*, switch number `200`, Keypad LED buttons `2.1:4`.
-
-The **Keypad LED buttons** field is the **keypad's own address and button**, not `250.250`. Not sure what they are? Open **Developer Tools → Events**, listen to `ar_hdl_buspro_keypad_button` and press the button: the event shows `keypad` (e.g. `2.8`) and `button` (e.g. `3`), so the link is `2.8:3`.
+1. **On the keypad**, the spare button needs to send a **Universal Switch** to **`250.250`** with a free switch number, e.g. **200** (a different number per button). Ask whoever programmed your HDL system to set this up.
+2. **In Home Assistant**, run **Scan bus for devices**. The scan reads the button's programming and creates a **keypad button** entity, already linked to its LED. Or add it by hand: *Add a device → Keypad button*, switch number `200`, Keypad LED buttons `2.1:4`.
+3. **Not sure of the keypad's address and button?** Open **Developer Tools → Events**, listen to `ar_hdl_buspro_keypad_button` and press it: the event shows `keypad` (e.g. `2.8`) and `button` (e.g. `3`), so the link is `2.8:3`. The **Keypad LED buttons** field is the keypad's own address, not `250.250`.
 
 **What you get**
 
 - **Press the button** → the entity toggles, the LED behaves normally (Home Assistant confirms the command so the keypad doesn't flash), and `ar_hdl_buspro_keypad_button` fires. DLPs send their real state and are followed exactly; panels that always send the same status toggle on each press.
 - **Toggle the entity in Home Assistant** → the button's LED follows.
-- The state survives a Home Assistant restart. Several keypads can share one switch number and stay in step.
+- The state survives a restart. Several keypads can share one switch number and stay in step.
 
 Nothing is switched on the bus. It's a trigger, so wire it to anything:
 
@@ -337,56 +464,34 @@ actions:
 
 > If the LED **flashes three times and goes off**, the keypad isn't getting Home Assistant's confirmation: check the target is `250.250`, the integration is running and licensed, and the gateway is reachable.
 
-### Buspro wireless panels
+### 📺 IR modules: TV, projector and more
 
-Wireless wall panels (`0x1391`, `0x13C2`, `0x13C3`) have relays built in behind the switch, usually with more buttons than relays. They import as **one switch per relay** with [Keypad LED sync](#keypad-led-sync).
+<p align="center"><img src="https://raw.githubusercontent.com/marsh4200/ar_hdl_buspro/main/images/readme/ir-buttons.svg?sanitize=true" width="100%" alt="Pressing a named IR button in Home Assistant makes the HDL IR module fire its code and the TV and projector switch on"></p>
 
-- `0x1391` and `0x13C3` import 3 relays.
-- `0x13C2` is sold with **1 or 3 relays** under the same code. If the panel reports its relay count during the scan, that's used; otherwise it imports 3 and you can delete the unused channels.
+An HDL IR module (HDL-MIRC04.40 family) fires a stored IR code when one of its universal switches is sent. It keeps no state, so its universal switches import as **buttons**: press one and the code fires once.
 
-Wireless panels don't answer HDL's channel-status read, so their state comes from switching events. They're asked a few times after a restart, then left alone instead of being polled forever.
+**Import your IR remotes**
 
-### Sensors, temperature and humidity
+1. Run **Configure → Scan bus for devices** and tick the IR module (it's listed as `universal_switch`).
+2. The scan reads the module the way HDL Studio does: its **24 stored devices** with the names you gave them, and what each universal switch does on **ON** and on **OFF** (the module stores the two separately).
+3. Every configured action becomes its own button, named after the device and the key:
 
-Multi-sensors import as a **bundle** under one device.
+| Button | Sends | Attribute `ir_action` |
+|---|---|---|
+| *Lounge IR Lounge TV Power* | universal switch 1 ON | Lounge TV Power (universal switch 1 ON) |
+| *Lounge IR Cinema ON* / *Lounge IR Cinema OFF* | universal switch 3 ON / OFF | Cinema ON (universal switch 3 ON) … |
 
-| Hardware | Readings |
-|---|---|
-| 12-in-1 (HDL-MS12.2C) | Temperature, lux, motion |
-| 8-in-1 (HDL-MS08M.2C) | Temperature, lux, motion |
-| 7-in-1 / MSP07M sensors-in-one | Temperature, lux, motion, humidity (when reported) |
-| HDL presence sensor (MSMW24BP family) | Temperature, lux, presence (occupancy) |
+Key names come from HDL's own IR library (TV, projector, set-top box, DVD, fan, AC). The scan takes up to about 12 seconds longer per IR module. If a module doesn't answer these reads, you get one button for switch 1 and add the rest by hand.
 
-Channel remarks: the per-channel names set in HDL Studio are read during a scan (0xF00E, 1-byte channel) and shown in brackets in the device picker, in each switch/light friendly name (e.g. `2.2 Channel 2 (Entrance light)`), and as a read-only `channel_remark` attribute. The `entity_id` is pinned to the base name, so it stays e.g. `switch.2_2_channel_2` and never carries the remark.
-| Granite Display / 4" touch panels | Temperature and **humidity** |
-| HDL-MTS04 temperature sensor | Temperature |
+**Switch or button, your choice.** Any universal switch can be either: *Edit a device* → **Show as** *Switch* or *Button*, and for a button **Button sends** *ON* or *OFF*. Existing universal switches stay switches until you change them.
 
-Touch panels report humidity through HDL's analog-value read, the same way HDL's own software does; importing a Granite Display adds both sensors. By hand: *Add a device → Sensor*, sensor kind **humidity**, hardware kind **panel**. Every sensor exposes `last_telegram` and `raw_payload` attributes so you can see exactly what the hardware sent.
+### 🌡️ Air conditioning and floor heating
 
-### Curtains
+**DLP panels.** The scan imports a DLP's AC as *Air conditioner on a DLP panel*, using the AC protocol HDL Studio uses for that panel: classic DLPs `0xE0EC` / `0xE0EE`, OLED TILE DLPs `0x19AE` / `0x19B0`, `0x08DF` the HVAC protocol. All five modes (Cool, Heat, Fan, Auto, Dry), fan speed, setpoint and the panel's room temperature. DLP entries imported by older versions find the right protocol by themselves at startup (the `ac_protocol` attribute shows what was found). Floor heating on a DLP imports as its own climate entity.
 
-Curtain modules (MW02, MWM and MVSM) import as **covers** with open / close / stop; a two-curtain module splits into two covers.
+**Floor heating modules** (HDL-MFH06 family) import one climate entity per heating channel; by hand, choose *Floor heating module channel* and set HVAC No. to the channel (1–6).
 
-Each curtain has a **Use travel timer** toggle (under *Add a device* / *Edit a device*):
-
-- **Off (default): the HDL system decides.** HDL curtain and roller motors (MWM / MVSM families) report their own position, so the **position slider** sends a real percentage and shows where the curtain actually is, including after a keypad or remote moves it and after a restart. This is detected automatically. Curtain controllers without a position report (MW02 / MW04) get plain open / close / stop with no slider, and the module's own limit switches decide where it stops.
-- **On: travel timer.** A second screen asks for the full travel time (default 15 s). The slider is then an *estimate* worked out from that time, and **Recalibrate via nearest endpoint before repositioning** (off by default) runs to the nearer endpoint first.
-
-**Relay-pair curtains** (a motor on two relay channels plus a travel timer) are added by hand: *Add a device → Cover → mode: relay pair*.
-
-### Colour lights: RGB groups and DALI-2
-
-**LED dimmer wired as RGB / RGBW.** The dimmer module has no idea its channels are colours - HDL Studio keeps that in its own project. For HDL LED dimmer modules (MDLED0407 4-ch, MDLED0605 / MLED0605 / ADLED0605 6-ch) the scan therefore offers extra lines you can tick: **RGBW light with colour wheel (ch 1-4)** and **RGB light with colour wheel** (ch 1-3, plus 4-6 on a 6-channel module). Ticking one creates the colour light and replaces plain lights or switches already on those channels. For any other dimmer, add it under **Configure → Add a device → RGB / RGBW light**: subnet / device of the dimmer, colour type, and which channel is red, green, blue (and white). You get one light with brightness and a colour wheel. Each channel is still an ordinary dimmer channel on the bus, so a keypad or scene changing them moves the colour wheel too. A 6-channel module takes two RGB groups, or one RGBW group plus two plain dimmers.
-
-Leave **Replace lights/switches already set up on these channels** ticked and any plain lights already on those channels are removed, so two entities never fight over one channel. A plain light can't be added on a channel that belongs to a group, and a re-scan won't add plain lights back on grouped channels. Other dimmers are not touched.
-
-**DALI-2 controllers** (`0x10D4`, `0x10D6`, `0x10D7`) report each channel's type, so the scan asks (the same request HDL Studio uses) and imports colour channels as colour lights: tunable white (CCT), RGB, RGBW, RGBCW and RGBWAF. On-off channels import as on/off lights, everything else as ordinary dimmers. You can also set **DALI-2 colour channel type** on any light under *Edit a device*. Brightness uses the normal dimmer command; colour uses HDL's DALI colour command. The controller doesn't report colour back, so the colour shown is the last one set from Home Assistant (kept across restarts).
-
-### Air conditioning
-
-**DLP panels** - the scan imports a DLP's AC as *Air conditioner on a DLP panel*, using the AC protocol HDL Studio uses for that panel: classic DLPs `0xE0EC` / `0xE0EE`, OLED TILE DLPs `0x19AE` / `0x19B0`, `0x08DF` the HVAC protocol. All five modes (Cool, Heat, Fan, Auto, Dry), fan speed, setpoint and the panel's room temperature. Earlier versions imported DLP ACs as touch-panel ACs, which a DLP never answers; those entries now find the right protocol by themselves at startup (the `ac_protocol` attribute shows what was found) - nothing to re-scan. Your DLP buttons, floor heating and temperature sensor are unchanged.
-
-The scan doesn't find the others; add them under **Configure → Add a device → Climate**.
+**AC via an IR module or a touch panel** isn't found by the scan; add it under **Configure → Add a device → Climate**:
 
 | | Via an IR module | Via a touch panel |
 |---|---|---|
@@ -398,39 +503,51 @@ The scan doesn't find the others; add them under **Configure → Add a device �
 | **Fan** | Auto, Low, Medium, High | Auto, Low, Medium, High |
 | **Notes** | Narrow **AC HVAC modes to offer** for cooling-only units | Room temperature from the panel (temperature channel `1`, or `0` for none). Setpoint 16–30 °C. Screen changes show up straight away |
 
-The IR mapping comes from real bus captures ([issue #17](https://github.com/marsh4200/ar_hdl_buspro/issues/17)) cross-checked against HDL's AC spec. Swing and the panel's own setpoint limits aren't supported yet. If something misbehaves, please open an issue with a [debug log](#debug-logging).
+Swing and the panel's own setpoint limits aren't supported yet. If something misbehaves, please open an issue with a [debug log](#-debug-logging).
 
-### IR modules: TV, projector and other IR devices
+### 🪟 Curtains
 
-An HDL IR module (HDL-MIRC04.40 family) fires a stored IR code when one of its universal switches is sent. It keeps no state, so these import as **buttons**: press one and the code fires once.
+Curtain modules (MW02, MWM and MVSM) import as **covers** with open / close / stop; a two-curtain module splits into two covers.
 
-The scan reads the module the way HDL Studio does - its 24 stored devices with the names you gave them, and what each universal switch does on **ON** and on **OFF** (the module stores the two separately). Every configured action becomes its own button, named after the device and the key:
+Each curtain has a **Use travel timer** toggle (under *Add a device* / *Edit a device*):
 
-| Button | Sends | Attribute `ir_action` |
-|---|---|---|
-| *Lounge IR Lounge TV Power* | universal switch 1 ON | Lounge TV Power (universal switch 1 ON) |
-| *Lounge IR Cinema ON* / *Lounge IR Cinema OFF* | universal switch 3 ON / OFF | ... |
+- **Off (default): the HDL system decides.** HDL curtain and roller motors (MWM / MVSM families) report their own position, so the **position slider** sends a real percentage and shows where the curtain actually is, including after a keypad or remote moves it and after a restart. This is detected automatically. Curtain controllers without a position report (MW02 / MW04) get plain open / close / stop with no slider, and the module's own limit switches decide where it stops.
+- **On: travel timer.** A second screen asks for the full travel time (default 15 s). The slider is then an *estimate* worked out from that time, and **Recalibrate via nearest endpoint before repositioning** (off by default) runs to the nearer endpoint first.
 
-Key names come from HDL's own IR library (TV, projector, set-top box, DVD, fan, AC). If a module doesn't answer these reads you get one button for switch 1 and add the rest by hand.
+**Relay-pair curtains** (a motor on two relay channels plus a travel timer) are added by hand: *Add a device → Cover → mode: relay pair*.
 
-Any universal switch can be either kind: *Edit a device* → **Show as** *Switch* or *Button*, and for a button **Button sends** *ON* or *OFF*. Existing universal switches stay switches until you change them.
+### 🌈 Colour lights: RGB groups and DALI-2
 
-### Adding and editing devices by hand
+**LED dimmer wired as RGB / RGBW.** A dimmer module doesn't know its channels are colours; HDL Studio keeps that in its own project. For HDL LED dimmer modules (MDLED0407 4-ch, MDLED0605 / MLED0605 / ADLED0605 6-ch) the scan therefore offers extra lines you can tick: **RGBW light with colour wheel (ch 1-4)** and **RGB light with colour wheel** (ch 1-3, plus 4-6 on a 6-channel module). For any other dimmer, use **Configure → Add a device → RGB / RGBW light**: subnet / device of the dimmer, colour type, and which channel is red, green, blue (and white).
 
-Everything the scanner does you can do manually, and everything it imports you can refine:
+You get one light with brightness and a colour wheel. Each channel is still an ordinary dimmer channel on the bus, so a keypad or scene changing them moves the colour wheel too. A 6-channel module takes two RGB groups, or one RGBW group plus two plain dimmers. Leave **Replace lights/switches already set up on these channels** ticked and plain lights on those channels are removed, so two entities never fight over one channel.
 
-- **Add a device**: light, RGB / RGBW light, switch, universal switch, cover, climate, sensor, binary sensor or keypad button, with subnet / device / channel and type-specific options.
-- **Edit a device**: name, channel, dimmable, curtain number, cover mode, presets, scan interval, keypad LED buttons… The list names every entry by what it is (*Lounge MSP07M · Motion · 1.20 · polls every 2 s*) and keeps one sensor's entities together. The form is split into *Name and address*, *Settings*, *Polling* and *Advanced* (folded), shows only the fields that apply to that kind, and for sensors says which entity keeps the sensor up to date.
-- **Remove devices**: tick several and remove them together; the hardware is untouched.
+**DALI-2 controllers** (`0x10D4`, `0x10D6`, `0x10D7`) report each channel's type, so the scan asks (the same request HDL Studio uses) and imports colour channels as colour lights: tunable white (CCT), RGB, RGBW, RGBCW and RGBWAF. On-off channels import as on/off lights, everything else as ordinary dimmers. You can also set **DALI-2 colour channel type** on any light under *Edit a device*. The controller doesn't report colour back, so the colour shown is the last one set from Home Assistant (kept across restarts).
 
-A per-device **scan interval** (sensors and binary sensors) turns on polling; `0` relies on bus broadcasts only.
+### 📶 Buspro wireless panels
+
+Wireless wall panels (`0x1391`, `0x13C2`, `0x13C3`) have relays built in behind the switch, usually with more buttons than relays. They import as **one switch per relay** with [keypad LED sync](#-keypad-led-sync).
+
+- `0x1391` and `0x13C3` import 3 relays.
+- `0x13C2` is sold with **1 or 3 relays** under the same code. If the panel reports its relay count during the scan, that's used; otherwise it imports 3 and you can delete the unused channels.
+
+Wireless panels don't answer HDL's channel-status read, so their state comes from switching events. They're asked a few times after a restart, then left alone instead of being polled forever.
+
+### 📡 Finding your gateway
+
+You never need to know the gateway's IP up front. HDL gateways broadcast on UDP `6000` to `255.255.255.255`, which crosses IP subnets as long as the devices share a layer-2 switch.
+
+- **During setup**, a broadcast probe lists every gateway that answers.
+- **Later**, *Configure → Detect gateway on the network* runs the same probe. Handy after a new DHCP lease, a VLAN move, or on a site you didn't install.
+
+> **Several HDL systems on one network?** Detection lists them all. Once you pick one, the source-IP filter ignores the others, so neighbouring installations never leak into your entities.
 
 ---
 
-## Reference
+## 📖 Reference
 
 <details>
-<summary><b>Recognised HDL type codes</b></summary>
+<summary><b>🏷️ Recognised HDL type codes</b></summary>
 
 <br>
 
@@ -454,7 +571,7 @@ These codes are confirmed from real installations and always take priority. Anyt
 | `0x0134` / `0x0141` / `0x0135` | Sensor bundle | 12-in-1 (HDL-MS12.2C) / 8-in-1 |
 | `0x0138` / `0x0148` / `0x0150` | Sensor bundle | 7-in-1 / MSP07M sensors-in-one |
 | `0x0187` / `0x018F` / `0x05E4` | Sensor bundle | HDL presence sensor, occupancy entity |
-| `0x0516` / `0x0517` | Universal switch | HDL-MIRC04.40 IR emitter/receiver module |
+| `0x0514`–`0x0518` | Universal switch (buttons) | HDL-MIRC01T / HDL-MIRC04.40 IR modules |
 | `0x012B`, `0x00AF`, `0x08DB`, `0x080D`, `0x084D`, `0x239C`, `0x238C`, `0x08CA` | Keypad | Wall keypads, DLP panels and Granite Display keypads (labelled, not imported) |
 | `0x02F5` / `0x1209` / `0x120B` / `0x0455` / `0x0457` | Gateway / Logic | Mesh gateway, HDL-MBUS01IP.431 IP gateways, logic modules (labelled, not imported) |
 
@@ -463,7 +580,7 @@ Found a device that comes in wrong? The scan log prints every device's type code
 </details>
 
 <details>
-<summary><b>Services</b></summary>
+<summary><b>🛠️ Actions (services)</b></summary>
 
 <br>
 
@@ -486,7 +603,7 @@ data:
   status: 1               # 1 = on, 0 = off
 ```
 
-**`ar_hdl_buspro.send_message`**: raw telegram, for anything else
+**`ar_hdl_buspro.send_message`**: a raw telegram, for anything else
 
 ```yaml
 # Single-channel control: channel 1 to 100% over 3 seconds
@@ -511,7 +628,7 @@ If HDL's protocol can say it, `send_message` can send it.
 </details>
 
 <details>
-<summary><b>How the connection works</b></summary>
+<summary><b>🔌 How the connection works</b></summary>
 
 <br>
 
@@ -519,11 +636,12 @@ If HDL's protocol can say it, `send_message` can send it.
 - The integration binds UDP port `6000` to hear broadcasts. If something else on the host owns 6000, it falls back to another port: **commands still work**, but broadcasts from other bus devices are missed (polling still works).
 - The **source-IP filter** is installed on connect and shown in diagnostics. Without it, a neighbouring HDL system's broadcasts would appear as phantom devices.
 - After a restart, each channel is asked for its status a few times. Devices that never answer are then checked every 10 minutes instead of every 20 seconds, which keeps the bus and wireless mesh quiet.
+- Keypad LED updates go through one paced queue per hub (one frame every 50 ms), after the relay commands.
 - Downloadable config-entry **diagnostics** redact the host.
 
 </details>
 
-### Debug logging
+### 🐞 Debug logging
 
 Run this in **Developer tools → Actions → YAML mode**:
 
@@ -537,46 +655,88 @@ data:
 
 Reproduce the problem (or run a bus scan), then **Settings → System → Logs → Download full log**. Set it back to `info` afterwards.
 
-## Troubleshooting
+## 🧯 Troubleshooting
 
 | Symptom | Likely cause / fix |
 |---|---|
-| **Gateway detection finds nothing** | HA and the gateway must share an L2 segment for broadcasts. Routed networks / VLANs block them: allow UDP/6000 broadcast forwarding or use *Enter address manually*. Check the host firewall isn't dropping UDP/6000 |
-| **Scan finds nothing, but the gateway was detected** | Make sure nothing else on the same host (another Buspro program, another HA instance) is bound to port 6000 on the same host. Try a 60-second scan and press a few keypad buttons during it |
-| **A DLP or wall panel shows as "keypad"** | Tick its feature lines underneath (temperature sensor, floor heating, air conditioner). The panel line itself only covers the buttons |
-| **A device came in as the wrong type** | Open an issue with its type code from the scan list. For dimmers, use the *Dimmer type codes* box meanwhile |
-| **Keypad LED doesn't follow a relay** | Check *Edit a device → Keypad LED buttons* on that relay. Empty means no link was found: run a bus scan, or type it in (`subnet.device:button`) |
-| **Keypad LED lights for the wrong relay** | Remove the wrong entry from *Keypad LED buttons*, or re-run a bus scan |
-| **Spare keypad button flashes 3 times and goes off** | Its target must be Universal Switch at **`250.250`**; check the integration is running and licensed |
-| **Spare keypad button does nothing in HA** | Add it as **Keypad button** (not *Universal switch*) with the same switch number, or run a bus scan |
-| **Keypad button works but its LED doesn't follow HA** | `keypad_leds` shows `none`: set *Keypad LED buttons* to the keypad's address and button, e.g. `2.8:3` |
-| **Wireless panel shows extra relay channels** | A 1-relay `0x13C2` that didn't report its relay count imports 3; delete the unused two |
-| **Humidity unavailable on a touch panel** | Check hardware kind is **panel**, then open an issue with the `last_telegram` / `raw_payload` attributes |
-| **Devices flicker unavailable** | Look for reconnect messages in the log. Persistent drops usually mean duplicate IPs or a flaky switch port on the gateway |
-| **Phantom devices from a neighbour's system** | Shouldn't happen; check diagnostics shows your gateway's IP in the source-IP filter |
-| **Entities respond but sensor broadcasts never arrive** | The port-6000 fallback is in effect. Free UDP/6000 on the host, or set a per-device scan interval |
+| **Gateway detection finds nothing** | Home Assistant and the gateway must share a layer-2 segment for broadcasts. Routed networks / VLANs block them: allow UDP 6000 broadcast forwarding or use *Enter address manually*. Check the host firewall isn't dropping UDP 6000. |
+| **Scan finds nothing, but the gateway was detected** | Make sure nothing else on the same host (another Buspro program, another Home Assistant instance) is bound to port 6000. Try a 60-second scan and press a few keypad buttons during it. |
+| **A DLP or wall panel shows as "keypad"** | Tick its feature lines underneath (temperature sensor, floor heating, air conditioner). The panel line itself only covers the buttons. |
+| **A device came in as the wrong type** | Open an issue with its type code from the scan list. For dimmers, use the *Dimmer type codes* box meanwhile. |
+| **Motion is slow, or never changes** | Check the sensor's **Motion** entity has a scan interval (2–5 s). If every entity of that sensor is on 0, nothing polls. The edit form's polling note tells you. |
+| **Everything feels sluggish on a big site** | Too much polling. Leave only the Motion entity of each multisensor polling, and use 5 s where instant motion doesn't matter. See [Sensors and polling](#-sensors-and-polling). |
+| **Keypad LED doesn't follow a relay** | Check *Edit a device → Keypad LED buttons* on that relay. Empty means no link was found: run a bus scan, or type it in (`subnet.device:button`). |
+| **Keypad LED lights for the wrong relay** | Remove the wrong entry from *Keypad LED buttons*, or re-run a bus scan. |
+| **Spare keypad button flashes 3 times and goes off** | Its target must be Universal Switch at **`250.250`**; check the integration is running and licensed. |
+| **Spare keypad button does nothing in Home Assistant** | Add it as **Keypad button** (not *Universal switch*) with the same switch number, or run a bus scan. |
+| **Keypad button works but its LED doesn't follow** | `keypad_leds` shows `none`: set *Keypad LED buttons* to the keypad's address and button, e.g. `2.8:3`. |
+| **IR module imports only "switch 1"** | The module didn't answer the IR reads during the scan. Re-scan with a longer duration, or add the other switch numbers by hand as buttons. Please open an issue with a [debug log](#-debug-logging) of the scan. |
+| **Keypad brightness doesn't stick** | Press **Read from keypad** to see what the panel holds. If it went back, open an issue with the keypad's model and type code. |
+| **Wireless panel shows extra relay channels** | A 1-relay `0x13C2` that didn't report its relay count imports 3; delete the unused two. |
+| **Humidity unavailable on a touch panel** | Check the hardware variant is **panel**, then open an issue with the `last_telegram` / `raw_payload` attributes. |
+| **Devices flicker unavailable** | Look for reconnect messages in the log. Persistent drops usually mean duplicate IPs or a flaky switch port on the gateway. |
+| **Phantom devices from a neighbour's system** | Shouldn't happen; check diagnostics shows your gateway's IP in the source-IP filter. |
+| **Entities respond but sensor broadcasts never arrive** | The port-6000 fallback is in effect. Free UDP 6000 on the host, or set a per-device scan interval. |
 
-## Upgrading
+## ❓ FAQ
+
+<details>
+<summary><b>Does scanning the bus change anything on my HDL system?</b></summary>
+
+No. The bus scan only sends read requests and never writes settings. Importing never deletes or overwrites devices you already have, so you can re-scan as often as you like. The only things that write to your hardware are the ones you press on purpose: saving colours or brightness in the AR HDL Manager, and the commands your entities send.
+</details>
+
+<details>
+<summary><b>What happens when Home Assistant is off?</b></summary>
+
+Your HDL system keeps working exactly as programmed: keypads, logic and scenes don't depend on Home Assistant. Two things pause until it's back: keypad LED sync (LEDs go back to plain HDL behaviour) and spare keypad buttons pointed at `250.250`. Colours and brightness set in the AR HDL Manager are stored in the keypad, so they stay.
+</details>
+
+<details>
+<summary><b>Do I need HDL Studio or the HDL setup tool?</b></summary>
+
+Not to use this integration: the scan finds and names everything itself, and the AR HDL Manager covers keypad colours and brightness. You still need whoever programs your HDL system for things like keypad button targets, logic and IR learning.
+</details>
+
+<details>
+<summary><b>Will updating change my existing devices?</b></summary>
+
+No. Names, entities and settings stay as they are. New identification only applies to new scans and imports. See [Upgrading](#%EF%B8%8F-upgrading).
+</details>
+
+<details>
+<summary><b>I have several HDL gateways. Which one should I pick?</b></summary>
+
+The gateway list shows how many bus devices each one heard during detection; the busy one is usually yours. Telegrams from the others are ignored by the source-IP filter.
+</details>
+
+<details>
+<summary><b>Why does my IR button have no state?</b></summary>
+
+An IR module fires a code and has no idea whether the TV actually turned on. A button is honest about that: press it and the code fires once, and the button records when it was last pressed. If you prefer the old on/off switch, change **Show as** to *Switch* under *Edit a device*.
+</details>
+
+## ⬆️ Upgrading
 
 Updating never changes devices you've already set up: names, entities and settings stay as they are. New identification only applies to new scans and imports.
 
 When a new version is out, Home Assistant may show **"AR HDL BUSPRO x.y.z is available"** under **Settings**. Nothing has changed on your system; it's a reminder to update through HACS and disappears once you have.
 
 1. Update through HACS and restart Home Assistant.
-2. Run **Configure → Scan bus for devices** and submit. Missing channels and keypad LED links are added; nothing is duplicated.
+2. Run **Configure → Scan bus for devices** and submit. Missing channels, keypad LED links and IR buttons are added; nothing is duplicated.
 3. Entities created under a wrong type on an older version aren't removed automatically. Delete them under *Remove devices*, then re-import with a scan if they should exist.
 
 **Coming from the legacy `buspro` integration?** Legacy entries (`host` / `port`) are migrated automatically on first load. Your entities keep working; then run **Scan bus for devices** to pull in everything the old integration couldn't do.
 
 ---
 
-## Support the project
+## ⭐ Support the project
 
 ⭐ Star the repo · 🐛 [Report a bug or unrecognised device](https://github.com/marsh4200/ar_hdl_buspro/issues) · 💡 Suggest a feature
 
 Type-code contributions are especially welcome: every one makes the next site's scan smarter.
 
-## Licensing
+## 🔐 Licensing
 
 AR HDL BUSPRO is proprietary, licensed software (see [LICENSE](LICENSE)). It is not free or open source, and may not be redistributed or modified. Third-party components it includes keep their own terms; see [NOTICE](NOTICE).
 
@@ -589,6 +749,5 @@ Each Home Assistant install generates its own **Server ID** the first time the i
 3. Your request is sent for approval. Once it's approved, the integration activates by itself, or you can open **Licence** and press **Submit** again to check straight away.
 
 **Alternatively**, request a licence at [activatelicense.arsmarthome.co.za](https://activatelicense.arsmarthome.co.za) with your Server ID. You'll be sent a licence key to paste into the **Licence key** box on the same screen.
-
 
 **UNUSED LICENSES ARE BANNED PERMANENTLY**

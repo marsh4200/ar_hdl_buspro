@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 0 1200 580" role="img" aria-labelledby="t d">
+  <title id="t">Editing a device</title>
+  <desc id="d">The Edit a device list names every entry by what it is and keeps a sensor's entities together. The edit form is split into sections, says which entity polls the sensor, and the scan interval of the light-level entity is changed from 60 to 0.</desc>
+  <defs>
+    <style>
+      .f{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+      .card{fill:#fff;stroke:#E3E8EF}
+      .s{font-size:13px;fill:#5B6573}
+      .lab{font-size:12px;fill:#5B6573}
+      .val{font-size:15px;fill:#1F2937}
+      .item{font-size:14px;fill:#1F2937}
+      .meta{font-size:12px;fill:#8A94A3}
+      .field{fill:#F2F4F7}
+      .sec{fill:#fff;stroke:#E3E8EF}
+      @keyframes v60{0%,38%{opacity:1}40%,100%{opacity:0}}
+      @keyframes v0{0%,40%{opacity:0}42%,96%{opacity:1}98%,100%{opacity:0}}
+      .v60{animation:v60 10s infinite}.v0{animation:v0 10s infinite}
+      @keyframes caret{0%,30%{opacity:0}31%,49%{opacity:1}50%,100%{opacity:0}}
+      .caret{animation:caret 10s steps(1) infinite}
+      @keyframes adv{0%,58%{opacity:0}62%,94%{opacity:1}97%,100%{opacity:0}}
+      .advopen{animation:adv 10s infinite}
+      @keyframes advc{0%,58%{opacity:1}62%,94%{opacity:0}97%,100%{opacity:1}}
+      .advclosed{animation:advc 10s infinite}
+      @keyframes chev{0%,58%{transform:rotate(-90deg)}62%,94%{transform:rotate(0)}97%,100%{transform:rotate(-90deg)}}
+      .chev{animation:chev 10s infinite;transform-origin:center;transform-box:fill-box}
+      @keyframes hl{0%,100%{fill:#E2F6FD}}
+      @keyframes poll{0%,40%{opacity:0}44%,96%{opacity:1}98%,100%{opacity:0}}
+      .newpoll{animation:poll 10s infinite}
+      @keyframes oldpoll{0%,40%{opacity:1}44%,96%{opacity:0}98%,100%{opacity:1}}
+      .oldpoll{animation:oldpoll 10s infinite}
+      @keyframes ring{0%,28%,52%,100%{stroke:#E3E8EF}32%,48%{stroke:#18BCF2}}
+      .ring{animation:ring 10s infinite}
+    </style>
+  </defs>
+  <rect width="1200" height="580" rx="24" fill="#F7F9FC"/>
+  <rect x=".5" y=".5" width="1199" height="579" rx="24" fill="none" stroke="#E3E8EF"/>
+
+  <!-- picker -->
+  <rect class="card" x="36" y="36" width="520" height="508" rx="18"/>
+  <text class="f" x="60" y="74" font-size="18" font-weight="700" fill="#1F2937">Edit a device</text>
+  <text class="f s" x="60" y="96">Every entry says what it is, with its address and polling.</text>
+  <g class="f">
+    <g transform="translate(52 124)"><rect width="488" height="44" rx="9" fill="#F7F9FC"/><text class="item" x="14" y="27">Kitchen · Relay switch · 1.12.3</text></g>
+    <g transform="translate(52 176)"><rect width="488" height="44" rx="9" fill="#F7F9FC"/><text class="item" x="14" y="27">Lounge downlights · Light · 1.21.1</text></g>
+    <g transform="translate(52 228)"><rect width="488" height="44" rx="9" fill="#F7F9FC"/><text class="item" x="14" y="27">Lounge IR Lounge TV Power · Button (switch 1 ON) · 1.40.1 ON</text></g>
+    <g transform="translate(52 280)"><rect width="488" height="44" rx="9" fill="#F7F9FC"/><text class="item" x="14" y="27">Lounge MSP07M · Motion · 1.20 · polls every 2 s</text></g>
+    <g transform="translate(52 332)"><rect width="488" height="44" rx="9" fill="#F7F9FC"/><text class="item" x="14" y="27">Lounge MSP07M · Temperature · 1.20 · push only</text></g>
+    <g transform="translate(52 384)"><rect width="488" height="44" rx="9" fill="#E2F6FD" stroke="#18BCF2"/>
+      <text class="item oldpoll" x="14" y="27">Lounge MSP07M · Light level · 1.20 · polls every 60 s</text>
+      <text class="item newpoll" x="14" y="27">Lounge MSP07M · Light level · 1.20 · push only</text></g>
+    <g transform="translate(52 436)"><rect width="488" height="44" rx="9" fill="#F7F9FC"/><text class="item" x="14" y="27">Lounge MSP07M · Humidity · 1.20 · push only</text></g>
+    <text class="s" x="60" y="510">Sorted so a physical device's entities sit together, motion first.</text>
+  </g>
+
+  <!-- form -->
+  <rect class="card" x="580" y="36" width="584" height="508" rx="18"/>
+  <text class="f" x="604" y="74" font-size="18" font-weight="700" fill="#1F2937">Edit Lounge MSP07M</text>
+  <text class="f s" x="604" y="96">Update the selected light level sensor.</text>
+  <rect x="604" y="108" width="536" height="48" rx="10" fill="#EEF8EE"/>
+  <text class="f" x="618" y="128" font-size="12.5" fill="#1C6B3F">Polling: Motion on this sensor asks every 2 s and its reply updates</text>
+  <text class="f" x="618" y="146" font-size="12.5" fill="#1C6B3F">this entity too, so 0 is fine here.</text>
+
+  <g class="f">
+    <!-- address -->
+    <rect class="sec" x="604" y="168" width="536" height="104" rx="10"/>
+    <text x="620" y="192" font-size="14" font-weight="700" fill="#1F2937">Name and address</text>
+    <path d="M1118 184l6 6 6-6" stroke="#5B6573" stroke-width="2" fill="none"/>
+    <rect class="field" x="620" y="202" width="246" height="56" rx="8"/><text class="lab" x="632" y="220">Friendly name</text><text class="val" x="632" y="244">Lounge MSP07M</text>
+    <rect class="field" x="876" y="202" width="120" height="56" rx="8"/><text class="lab" x="888" y="220">Subnet ID</text><text class="val" x="888" y="244">1</text>
+    <rect class="field" x="1004" y="202" width="120" height="56" rx="8"/><text class="lab" x="1016" y="220">Device ID</text><text class="val" x="1016" y="244">20</text>
+    <!-- settings -->
+    <rect class="sec" x="604" y="282" width="536" height="86" rx="10"/>
+    <text x="620" y="306" font-size="14" font-weight="700" fill="#1F2937">Settings</text>
+    <path d="M1118 298l6 6 6-6" stroke="#5B6573" stroke-width="2" fill="none"/>
+    <rect class="field" x="620" y="316" width="504" height="40" rx="8"/><text class="lab" x="632" y="341">Sensor kind</text><text class="val" x="740" y="341">Illuminance</text>
+    <!-- polling -->
+    <rect class="sec" x="604" y="378" width="536" height="86" rx="10"/>
+    <text x="620" y="402" font-size="14" font-weight="700" fill="#1F2937">Polling</text>
+    <path d="M1118 394l6 6 6-6" stroke="#5B6573" stroke-width="2" fill="none"/>
+    <rect class="field ring" x="620" y="412" width="504" height="40" rx="8" stroke-width="2"/>
+    <text class="lab" x="632" y="437">Scan interval (seconds, 0 = push only)</text>
+    <text class="val v60" x="900" y="438">60</text><text class="val v0" x="900" y="438">0</text>
+    <rect class="caret" x="912" y="423" width="1.6" height="20" fill="#18BCF2"/>
+    <!-- advanced -->
+    <rect class="sec advclosed" x="604" y="474" width="536" height="46" rx="10"/>
+    <g class="advclosed"><text x="620" y="503" font-size="14" font-weight="700" fill="#1F2937">Advanced</text><text x="700" y="503" font-size="12" fill="#8A94A3">hardware variant</text></g>
+    <g class="advopen">
+      <rect class="sec" x="604" y="474" width="536" height="56" rx="10"/>
+      <text x="620" y="496" font-size="14" font-weight="700" fill="#1F2937">Advanced</text>
+      <text x="620" y="518" font-size="13" fill="#5B6573">Hardware variant:</text><text x="736" y="518" font-size="13" fill="#1F2937">Sensors-in-one (MSP07M)</text>
+    </g>
+    <g class="chev"><path d="M1118 490l6 6 6-6" stroke="#5B6573" stroke-width="2" fill="none"/></g>
+  </g>
+</svg>

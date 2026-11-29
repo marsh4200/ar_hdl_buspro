@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="t d">
+  <title id="t">AR HDL Manager</title>
+  <desc id="d">The AR HDL Manager page in the Home Assistant sidebar: a keypad drawn with its buttons, the on colour of button 1 changing from blue to green to amber, and the status LED and backlight sliders dimming the keypad preview.</desc>
+  <defs>
+    <style>
+      .f{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+      .card{fill:#fff;stroke:#E3E8EF}
+      .h{font-size:16px;font-weight:700;fill:#1F2937}
+      .s{font-size:13px;fill:#5B6573}
+      .k{fill:#2B2E35;stroke:#3A3E47}
+      .kl{font-size:12px;fill:#D9DCE2}
+      .kt{font-size:10px;fill:#8D9099}
+      /* 12 s loop: 0-4 blue, 4-8 green, 8-12 amber */
+      @keyframes led1{0%,31%{fill:#18BCF2}34%,64%{fill:#22C55E}67%,97%{fill:#F59E0B}100%{fill:#18BCF2}}
+      .led1{animation:led1 12s infinite}
+      @keyframes pickA{0%,31%{opacity:1}34%,100%{opacity:0}}
+      @keyframes pickB{0%,31%{opacity:0}34%,64%{opacity:1}67%,100%{opacity:0}}
+      @keyframes pickC{0%,64%{opacity:0}67%,97%{opacity:1}100%{opacity:0}}
+      .pa{animation:pickA 12s infinite}.pb{animation:pickB 12s infinite}.pc{animation:pickC 12s infinite}
+      @keyframes hexA{0%,31%{opacity:1}34%,100%{opacity:0}}
+      .ha{animation:pickA 12s infinite}.hb{animation:pickB 12s infinite}.hc{animation:pickC 12s infinite}
+      /* brightness: status LEDs 100 -> 25 -> 100, backlight 80 -> 40 -> 80 */
+      @keyframes knobS{0%,15%{transform:translateX(0)}35%,55%{transform:translateX(-195px)}75%,100%{transform:translateX(0)}}
+      @keyframes fillS{0%,15%{transform:scaleX(1)}35%,55%{transform:scaleX(.25)}75%,100%{transform:scaleX(1)}}
+      @keyframes knobB{0%,25%{transform:translateX(0)}45%,65%{transform:translateX(-104px)}85%,100%{transform:translateX(0)}}
+      @keyframes fillB{0%,25%{transform:scaleX(1)}45%,65%{transform:scaleX(.5)}85%,100%{transform:scaleX(1)}}
+      @keyframes dimS{0%,15%{opacity:1}35%,55%{opacity:.3}75%,100%{opacity:1}}
+      @keyframes dimB{0%,25%{opacity:1}45%,65%{opacity:.45}85%,100%{opacity:1}}
+      .knobS{animation:knobS 12s ease-in-out infinite}
+      .fillS{animation:fillS 12s ease-in-out infinite;transform-origin:left center;transform-box:fill-box}
+      .knobB{animation:knobB 12s ease-in-out infinite}
+      .fillB{animation:fillB 12s ease-in-out infinite;transform-origin:left center;transform-box:fill-box}
+      .leds{animation:dimS 12s ease-in-out infinite}
+      .labels{animation:dimB 12s ease-in-out infinite}
+      @keyframes pctS{0%,15%{opacity:1}20%,70%{opacity:0}75%,100%{opacity:1}}
+      @keyframes pctS2{0%,20%{opacity:0}25%,65%{opacity:1}70%,100%{opacity:0}}
+      .ps1{animation:pctS 12s infinite}.ps2{animation:pctS2 12s infinite}
+      @keyframes pctB{0%,30%{opacity:1}35%,80%{opacity:0}85%,100%{opacity:1}}
+      @keyframes pctB2{0%,35%{opacity:0}40%,75%{opacity:1}80%,100%{opacity:0}}
+      .pb1{animation:pctB 12s infinite}.pb2{animation:pctB2 12s infinite}
+    </style>
+  </defs>
+  <rect width="1200" height="540" rx="24" fill="#F7F9FC"/>
+  <rect x=".5" y=".5" width="1199" height="539" rx="24" fill="none" stroke="#E3E8EF"/>
+
+  <!-- HA sidebar -->
+  <rect x="24" y="24" width="210" height="492" rx="16" fill="#fff" stroke="#E3E8EF"/>
+  <text class="f" x="48" y="62" font-size="18" font-weight="700" fill="#1F2937">Home Assistant</text>
+  <g class="f" font-size="14" fill="#5B6573">
+    <text x="76" y="110">Overview</text><circle cx="56" cy="105" r="7" fill="#C9D2DE"/>
+    <text x="76" y="150">Energy</text><circle cx="56" cy="145" r="7" fill="#C9D2DE"/>
+    <text x="76" y="190">Logbook</text><circle cx="56" cy="185" r="7" fill="#C9D2DE"/>
+    <rect x="36" y="210" width="186" height="38" rx="10" fill="#E2F6FD"/>
+    <rect x="49" y="221" width="14" height="16" rx="3" fill="#9B1FB5"/>
+    <text x="76" y="234" font-weight="700" fill="#0B6F92">AR HDL Manager</text>
+    <text x="76" y="278">Settings</text><circle cx="56" cy="273" r="7" fill="#C9D2DE"/>
+  </g>
+
+  <!-- header -->
+  <text class="f" x="262" y="64" font-size="22" font-weight="700" fill="#1F2937">AR HDL Manager</text>
+  <text class="f s" x="262" y="88">Keypad LED colours and brightness, saved to the keypad itself.</text>
+  <g class="f" font-size="13">
+    <rect x="262" y="104" width="168" height="34" rx="17" fill="#0B6F92"/><text x="346" y="126" text-anchor="middle" fill="#fff" font-weight="600">Lounge keypad · 1.30</text>
+    <rect x="440" y="104" width="160" height="34" rx="17" fill="#fff" stroke="#E3E8EF"/><text x="520" y="126" text-anchor="middle" fill="#1F2937">Passage · 1.31</text>
+    <rect x="610" y="104" width="148" height="34" rx="17" fill="#fff" stroke="#E3E8EF"/><text x="684" y="126" text-anchor="middle" fill="#0B6F92">+ Scan for keypads</text>
+  </g>
+
+  <!-- keypad stage -->
+  <rect class="card" x="262" y="156" width="380" height="360" rx="16"/>
+  <rect x="282" y="176" width="340" height="320" rx="12" fill="#EEF1F5"/>
+  <rect x="332" y="196" width="240" height="280" rx="22" fill="#17181B" stroke="#2C2E33" stroke-width="4"/>
+  <g class="f">
+    <g>
+      <rect class="k" x="348" y="212" width="100" height="56" rx="9" stroke="#5AA2FF" stroke-width="2.5"/>
+      <rect class="k" x="456" y="212" width="100" height="56" rx="9"/>
+      <rect class="k" x="348" y="276" width="100" height="56" rx="9"/>
+      <rect class="k" x="456" y="276" width="100" height="56" rx="9"/>
+      <rect class="k" x="348" y="340" width="100" height="56" rx="9"/>
+      <rect class="k" x="456" y="340" width="100" height="56" rx="9"/>
+      <rect class="k" x="348" y="404" width="100" height="56" rx="9"/>
+      <rect class="k" x="456" y="404" width="100" height="56" rx="9"/>
+    </g>
+    <g class="kt"><text x="355" y="225">1</text><text x="463" y="225">2</text><text x="355" y="289">3</text><text x="463" y="289">4</text><text x="355" y="353">5</text><text x="463" y="353">6</text><text x="355" y="417">7</text><text x="463" y="417">8</text></g>
+    <g class="labels kl" text-anchor="middle">
+      <text x="398" y="244">Lights</text><text x="506" y="244">Pendant</text>
+      <text x="398" y="308">Lamps</text><text x="506" y="308">Curtains</text>
+      <text x="398" y="372">Scene</text><text x="506" y="372">Fan</text>
+      <text x="398" y="436">Spots</text><text x="506" y="436">All off</text>
+    </g>
+    <g class="leds">
+      <rect class="led1" x="380" y="254" width="36" height="5" rx="2.5"/>
+      <rect x="488" y="254" width="36" height="5" rx="2.5" fill="#3A3D44"/>
+      <rect x="380" y="318" width="36" height="5" rx="2.5" fill="#22C55E"/>
+      <rect x="488" y="318" width="36" height="5" rx="2.5" fill="#3A3D44"/>
+      <rect x="380" y="382" width="36" height="5" rx="2.5" fill="#B34FD0"/>
+      <rect x="488" y="382" width="36" height="5" rx="2.5" fill="#18BCF2"/>
+      <rect x="380" y="446" width="36" height="5" rx="2.5" fill="#3A3D44"/>
+      <rect x="488" y="446" width="36" height="5" rx="2.5" fill="#F59E0B"/>
+    </g>
+  </g>
+
+  <!-- editor -->
+  <rect class="card" x="660" y="156" width="516" height="360" rx="16"/>
+  <text class="f h" x="684" y="190">Button 1 · Lights</text>
+  <text class="f s" x="684" y="222">On colour</text>
+  <g>
+    <rect x="684" y="232" width="34" height="34" rx="8" fill="#18BCF2"/>
+    <rect x="726" y="232" width="34" height="34" rx="8" fill="#22C55E"/>
+    <rect x="768" y="232" width="34" height="34" rx="8" fill="#F59E0B"/>
+    <rect x="810" y="232" width="34" height="34" rx="8" fill="#B34FD0"/>
+    <rect x="852" y="232" width="34" height="34" rx="8" fill="#E5484D"/>
+    <rect x="894" y="232" width="34" height="34" rx="8" fill="#FFFFFF" stroke="#D5DBE3"/>
+    <rect class="pa" x="680" y="228" width="42" height="42" rx="11" fill="none" stroke="#1F2937" stroke-width="2.5"/>
+    <rect class="pb" x="722" y="228" width="42" height="42" rx="11" fill="none" stroke="#1F2937" stroke-width="2.5"/>
+    <rect class="pc" x="764" y="228" width="42" height="42" rx="11" fill="none" stroke="#1F2937" stroke-width="2.5"/>
+    <g class="f" font-size="13" font-family="Consolas,monospace" fill="#5B6573">
+      <text class="ha" x="944" y="254">#18bcf2</text><text class="hb" x="944" y="254">#22c55e</text><text class="hc" x="944" y="254">#f59e0b</text>
+    </g>
+  </g>
+  <text class="f s" x="684" y="290">Off colour</text>
+  <rect x="684" y="298" width="34" height="34" rx="8" fill="#202020"/>
+  <text class="f" x="728" y="320" font-size="13" font-family="Consolas,monospace" fill="#5B6573">#202020</text>
+  <g class="f" font-size="13" font-weight="600">
+    <rect x="944" y="298" width="208" height="34" rx="17" fill="#fff" stroke="#D5DBE3"/><text x="1048" y="320" text-anchor="middle" fill="#1F2937">Show on / off, on keypad</text>
+  </g>
+
+  <line x1="684" y1="350" x2="1152" y2="350" stroke="#E3E8EF"/>
+  <text class="f h" x="684" y="378" font-size="15">Brightness</text>
+  <text class="f s" x="784" y="378">Applies to the whole keypad. The preview dims as you drag.</text>
+
+  <text class="f s" x="684" y="414">Status LEDs</text>
+  <rect x="790" y="407" width="260" height="6" rx="3" fill="#E3E8EF"/>
+  <rect class="fillS" x="790" y="407" width="260" height="6" rx="3" fill="#18BCF2"/>
+  <g class="knobS"><circle cx="1050" cy="410" r="10" fill="#18BCF2" stroke="#fff" stroke-width="3"/></g>
+  <text class="f ps1" x="1070" y="415" font-size="14" font-weight="700" fill="#1F2937">100%</text>
+  <text class="f ps2" x="1070" y="415" font-size="14" font-weight="700" fill="#1F2937">25%</text>
+
+  <text class="f s" x="684" y="450">Backlight</text>
+  <rect x="790" y="443" width="260" height="6" rx="3" fill="#E3E8EF"/>
+  <rect class="fillB" x="790" y="443" width="208" height="6" rx="3" fill="#18BCF2"/>
+  <g class="knobB"><circle cx="998" cy="446" r="10" fill="#18BCF2" stroke="#fff" stroke-width="3"/></g>
+  <text class="f pb1" x="1070" y="451" font-size="14" font-weight="700" fill="#1F2937">80%</text>
+  <text class="f pb2" x="1070" y="451" font-size="14" font-weight="700" fill="#1F2937">40%</text>
+
+  <g class="f" font-size="13" font-weight="600">
+    <rect x="684" y="470" width="132" height="34" rx="17" fill="#0B6F92"/><text x="750" y="492" text-anchor="middle" fill="#fff">Save to keypad</text>
+    <rect x="826" y="470" width="148" height="34" rx="17" fill="#fff" stroke="#D5DBE3"/><text x="900" y="492" text-anchor="middle" fill="#1F2937">Read from keypad</text>
+    <rect x="984" y="470" width="168" height="34" rx="17" fill="#fff" stroke="#D5DBE3"/><text x="1068" y="492" text-anchor="middle" fill="#1F2937">Save brightness</text>
+  </g>
+</svg>

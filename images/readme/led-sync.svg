@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" role="img" aria-labelledby="t d">
+<title id="t">Keypad LED sync on All off</title>
+<desc id="d">Before: all LED updates leave at once, the gateway drops two and their LEDs stay lit. Now: LED updates leave one at a time through a paced queue and every LED follows its light.</desc>
+<defs><style>.f{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+@keyframes bulb{0.00%{fill:#F5B301}8.89%{fill:#F5B301}10.00%{fill:#C9D2DE}93.33%{fill:#C9D2DE}95.56%{fill:#F5B301}100.00%{fill:#F5B301}}
+.bulb{animation:bulb 9.0s linear infinite}
+@keyframes btn{0.00%{fill:#18BCF2}3.33%{fill:#18BCF2}3.89%{fill:#0B6F92}7.78%{fill:#0B6F92}8.33%{fill:#18BCF2}100.00%{fill:#18BCF2}}
+.btn{animation:btn 9.0s linear infinite}
+@keyframes bf0{0.00%{opacity:0;transform:translateX(0)}11.11%{opacity:0;transform:translateX(0)}11.33%{opacity:1;transform:translateX(0)}17.78%{opacity:1;transform:translateX(420px)}18.00%{opacity:0;transform:translateX(420px)}100.00%{opacity:0;transform:translateX(420px)}}
+.bf0{animation:bf0 9.0s linear infinite}
+@keyframes bl0{0.00%{fill:#18BCF2}17.78%{fill:#18BCF2}18.33%{fill:#3A3F48}93.33%{fill:#3A3F48}95.56%{fill:#18BCF2}100.00%{fill:#18BCF2}}
+.bl0{animation:bl0 9.0s linear infinite}
+@keyframes nf0{0.00%{opacity:0;transform:translateX(0)}11.11%{opacity:0;transform:translateX(0)}11.33%{opacity:1;transform:translateX(0)}17.78%{opacity:1;transform:translateX(420px)}18.00%{opacity:0;transform:translateX(420px)}100.00%{opacity:0;transform:translateX(420px)}}
+.nf0{animation:nf0 9.0s linear infinite}
+@keyframes nl0{0.00%{fill:#18BCF2}17.78%{fill:#18BCF2}18.33%{fill:#3A3F48}93.33%{fill:#3A3F48}95.56%{fill:#18BCF2}100.00%{fill:#18BCF2}}
+.nl0{animation:nl0 9.0s linear infinite}
+@keyframes bf1{0.00%{opacity:0;transform:translateX(0)}11.11%{opacity:0;transform:translateX(0)}11.33%{opacity:1;transform:translateX(0)}14.78%{opacity:1;transform:translateX(231.00000000000003px)}16.44%{opacity:0;transform:translateX(231.00000000000003px) translateY(14px)}100.00%{opacity:0;transform:translateX(231.00000000000003px)}}
+.bf1{animation:bf1 9.0s linear infinite}
+@keyframes bl1{0.00%{fill:#18BCF2}100.00%{fill:#18BCF2}}
+.bl1{animation:bl1 9.0s linear infinite}
+@keyframes nf1{0.00%{opacity:0;transform:translateX(0)}15.00%{opacity:0;transform:translateX(0)}15.22%{opacity:1;transform:translateX(0)}21.67%{opacity:1;transform:translateX(420px)}21.89%{opacity:0;transform:translateX(420px)}100.00%{opacity:0;transform:translateX(420px)}}
+.nf1{animation:nf1 9.0s linear infinite}
+@keyframes nl1{0.00%{fill:#18BCF2}21.67%{fill:#18BCF2}22.22%{fill:#3A3F48}93.33%{fill:#3A3F48}95.56%{fill:#18BCF2}100.00%{fill:#18BCF2}}
+.nl1{animation:nl1 9.0s linear infinite}
+@keyframes bx1{0.00%{opacity:0}14.78%{opacity:0}16.44%{opacity:1}93.33%{opacity:1}95.00%{opacity:0}100.00%{opacity:0}}
+.bx1{animation:bx1 9.0s linear infinite}
+@keyframes bf2{0.00%{opacity:0;transform:translateX(0)}11.11%{opacity:0;transform:translateX(0)}11.33%{opacity:1;transform:translateX(0)}17.78%{opacity:1;transform:translateX(420px)}18.00%{opacity:0;transform:translateX(420px)}100.00%{opacity:0;transform:translateX(420px)}}
+.bf2{animation:bf2 9.0s linear infinite}
+@keyframes bl2{0.00%{fill:#18BCF2}17.78%{fill:#18BCF2}18.33%{fill:#3A3F48}93.33%{fill:#3A3F48}95.56%{fill:#18BCF2}100.00%{fill:#18BCF2}}
+.bl2{animation:bl2 9.0s linear infinite}
+@keyframes nf2{0.00%{opacity:0;transform:translateX(0)}18.89%{opacity:0;transform:translateX(0)}19.11%{opacity:1;transform:translateX(0)}25.56%{opacity:1;transform:translateX(420px)}25.78%{opacity:0;transform:translateX(420px)}100.00%{opacity:0;transform:translateX(420px)}}
+.nf2{animation:nf2 9.0s linear infinite}
+@keyframes nl2{0.00%{fill:#18BCF2}25.56%{fill:#18BCF2}26.11%{fill:#3A3F48}93.33%{fill:#3A3F48}95.56%{fill:#18BCF2}100.00%{fill:#18BCF2}}
+.nl2{animation:nl2 9.0s linear infinite}
+@keyframes bf3{0.00%{opacity:0;transform:translateX(0)}11.11%{opacity:0;transform:translateX(0)}11.33%{opacity:1;transform:translateX(0)}17.78%{opacity:1;transform:translateX(420px)}18.00%{opacity:0;transform:translateX(420px)}100.00%{opacity:0;transform:translateX(420px)}}
+.bf3{animation:bf3 9.0s linear infinite}
+@keyframes bl3{0.00%{fill:#18BCF2}17.78%{fill:#18BCF2}18.33%{fill:#3A3F48}93.33%{fill:#3A3F48}95.56%{fill:#18BCF2}100.00%{fill:#18BCF2}}
+.bl3{animation:bl3 9.0s linear infinite}
+@keyframes nf3{0.00%{opacity:0;transform:translateX(0)}22.78%{opacity:0;transform:translateX(0)}23.00%{opacity:1;transform:translateX(0)}29.44%{opacity:1;transform:translateX(420px)}29.67%{opacity:0;transform:translateX(420px)}100.00%{opacity:0;transform:translateX(420px)}}
+.nf3{animation:nf3 9.0s linear infinite}
+@keyframes nl3{0.00%{fill:#18BCF2}29.44%{fill:#18BCF2}30.00%{fill:#3A3F48}93.33%{fill:#3A3F48}95.56%{fill:#18BCF2}100.00%{fill:#18BCF2}}
+.nl3{animation:nl3 9.0s linear infinite}
+@keyframes bf4{0.00%{opacity:0;transform:translateX(0)}11.11%{opacity:0;transform:translateX(0)}11.33%{opacity:1;transform:translateX(0)}14.78%{opacity:1;transform:translateX(231.00000000000003px)}16.44%{opacity:0;transform:translateX(231.00000000000003px) translateY(14px)}100.00%{opacity:0;transform:translateX(231.00000000000003px)}}
+.bf4{animation:bf4 9.0s linear infinite}
+@keyframes bl4{0.00%{fill:#18BCF2}100.00%{fill:#18BCF2}}
+.bl4{animation:bl4 9.0s linear infinite}
+@keyframes nf4{0.00%{opacity:0;transform:translateX(0)}26.67%{opacity:0;transform:translateX(0)}26.89%{opacity:1;transform:translateX(0)}33.33%{opacity:1;transform:translateX(420px)}33.56%{opacity:0;transform:translateX(420px)}100.00%{opacity:0;transform:translateX(420px)}}
+.nf4{animation:nf4 9.0s linear infinite}
+@keyframes nl4{0.00%{fill:#18BCF2}33.33%{fill:#18BCF2}33.89%{fill:#3A3F48}93.33%{fill:#3A3F48}95.56%{fill:#18BCF2}100.00%{fill:#18BCF2}}
+.nl4{animation:nl4 9.0s linear infinite}
+@keyframes bx4{0.00%{opacity:0}14.78%{opacity:0}16.44%{opacity:1}93.33%{opacity:1}95.00%{opacity:0}100.00%{opacity:0}}
+.bx4{animation:bx4 9.0s linear infinite}
+@keyframes bf5{0.00%{opacity:0;transform:translateX(0)}11.11%{opacity:0;transform:translateX(0)}11.33%{opacity:1;transform:translateX(0)}17.78%{opacity:1;transform:translateX(420px)}18.00%{opacity:0;transform:translateX(420px)}100.00%{opacity:0;transform:translateX(420px)}}
+.bf5{animation:bf5 9.0s linear infinite}
+@keyframes bl5{0.00%{fill:#18BCF2}17.78%{fill:#18BCF2}18.33%{fill:#3A3F48}93.33%{fill:#3A3F48}95.56%{fill:#18BCF2}100.00%{fill:#18BCF2}}
+.bl5{animation:bl5 9.0s linear infinite}
+@keyframes nf5{0.00%{opacity:0;transform:translateX(0)}30.56%{opacity:0;transform:translateX(0)}30.78%{opacity:1;transform:translateX(0)}37.22%{opacity:1;transform:translateX(420px)}37.44%{opacity:0;transform:translateX(420px)}100.00%{opacity:0;transform:translateX(420px)}}
+.nf5{animation:nf5 9.0s linear infinite}
+@keyframes nl5{0.00%{fill:#18BCF2}37.22%{fill:#18BCF2}37.78%{fill:#3A3F48}93.33%{fill:#3A3F48}95.56%{fill:#18BCF2}100.00%{fill:#18BCF2}}
+.nl5{animation:nl5 9.0s linear infinite}
+@keyframes bstuck{0.00%{opacity:0}22.22%{opacity:0}23.89%{opacity:1}93.33%{opacity:1}95.00%{opacity:0}100.00%{opacity:0}}
+.bstuck{animation:bstuck 9.0s linear infinite}
+@keyframes nok{0.00%{opacity:0}39.44%{opacity:0}41.11%{opacity:1}93.33%{opacity:1}95.00%{opacity:0}100.00%{opacity:0}}
+.nok{animation:nok 9.0s linear infinite}
+@keyframes bnote{0.00%{opacity:0}22.22%{opacity:0}23.89%{opacity:1}93.33%{opacity:1}95.00%{opacity:0}100.00%{opacity:0}}
+.bnote{animation:bnote 9.0s linear infinite}
+@keyframes ring{0%,100%{stroke-opacity:.2}50%{stroke-opacity:1}}.ring{animation:ring 1s infinite}
+</style></defs>
+<rect width="1200" height="480" rx="24" fill="#F7F9FC"/>
+<rect x=".5" y=".5" width="1199" height="479" rx="24" fill="none" stroke="#E3E8EF"/>
+<g transform="translate(0 28)">
+<rect x="28" y="0" width="1144" height="190" rx="18" fill="#fff" stroke="#E3E8EF"/>
+<text class="f" x="52" y="34" font-size="17" font-weight="700" fill="#C02A2F">Before 6.0</text>
+<text class="f" x="52" y="56" font-size="13" fill="#5B6573">Every light sends its LED update at the same moment. The gateway drops some.</text>
+<rect x="52" y="74" width="230" height="96" rx="12" fill="#F7F9FC" stroke="#E3E8EF"/>
+<rect class="btn" x="66" y="88" width="72" height="28" rx="14"/><text class="f" x="102" y="107" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">All off</text>
+<path class="bulb" d="M162 91a8 8 0 0 0-4.5 14.6V109h9v-3.4A8 8 0 0 0 162 91z"/>
+<rect x="158" y="110" width="8" height="2.5" rx="1" fill="#C9D2DE"/>
+<path class="bulb" d="M200 91a8 8 0 0 0-4.5 14.6V109h9v-3.4A8 8 0 0 0 200 91z"/>
+<rect x="196" y="110" width="8" height="2.5" rx="1" fill="#C9D2DE"/>
+<path class="bulb" d="M238 91a8 8 0 0 0-4.5 14.6V109h9v-3.4A8 8 0 0 0 238 91z"/>
+<rect x="234" y="110" width="8" height="2.5" rx="1" fill="#C9D2DE"/>
+<path class="bulb" d="M162 131a8 8 0 0 0-4.5 14.6V149h9v-3.4A8 8 0 0 0 162 131z"/>
+<rect x="158" y="150" width="8" height="2.5" rx="1" fill="#C9D2DE"/>
+<path class="bulb" d="M200 131a8 8 0 0 0-4.5 14.6V149h9v-3.4A8 8 0 0 0 200 131z"/>
+<rect x="196" y="150" width="8" height="2.5" rx="1" fill="#C9D2DE"/>
+<path class="bulb" d="M238 131a8 8 0 0 0-4.5 14.6V149h9v-3.4A8 8 0 0 0 238 131z"/>
+<rect x="234" y="150" width="8" height="2.5" rx="1" fill="#C9D2DE"/>
+<text class="f" x="66" y="158" font-size="12" fill="#5B6573">6 lights off</text>
+<path d="M300 122 H740" stroke="#E3E8EF" stroke-width="2" stroke-dasharray="4 6"/>
+<g transform="translate(300 100)"><rect class="bf0" width="14" height="10" rx="3" fill="#C02A2F"/></g>
+<g transform="translate(300 109)"><rect class="bf1" width="14" height="10" rx="3" fill="#C02A2F"/></g>
+<g class="bx1"><circle cx="538.0" cy="129" r="9" fill="#FDECEC" stroke="#E5484D"/><path d="M534.0 125l8 8M542.0 125l-8 8" stroke="#E5484D" stroke-width="2" stroke-linecap="round"/></g>
+<g transform="translate(300 118)"><rect class="bf2" width="14" height="10" rx="3" fill="#C02A2F"/></g>
+<g transform="translate(300 127)"><rect class="bf3" width="14" height="10" rx="3" fill="#C02A2F"/></g>
+<g transform="translate(300 136)"><rect class="bf4" width="14" height="10" rx="3" fill="#C02A2F"/></g>
+<g class="bx4"><circle cx="538.0" cy="156" r="9" fill="#FDECEC" stroke="#E5484D"/><path d="M534.0 152l8 8M542.0 152l-8 8" stroke="#E5484D" stroke-width="2" stroke-linecap="round"/></g>
+<g transform="translate(300 145)"><rect class="bf5" width="14" height="10" rx="3" fill="#C02A2F"/></g>
+<rect x="760" y="70" width="150" height="104" rx="12" fill="#22252B"/>
+<rect x="772" y="80" width="38" height="38" rx="7" fill="#2E323A" stroke="#3A3F48"/>
+<rect class="bl0" x="781" y="109" width="20" height="3.5" rx="1.5"/>
+<rect x="816" y="80" width="38" height="38" rx="7" fill="#2E323A" stroke="#3A3F48"/>
+<rect class="bl1" x="825" y="109" width="20" height="3.5" rx="1.5"/>
+<g class="bstuck"><rect class="ring" x="814" y="78" width="42" height="42" rx="9" fill="none" stroke="#E5484D" stroke-width="2"/></g>
+<rect x="860" y="80" width="38" height="38" rx="7" fill="#2E323A" stroke="#3A3F48"/>
+<rect class="bl2" x="869" y="109" width="20" height="3.5" rx="1.5"/>
+<rect x="772" y="126" width="38" height="38" rx="7" fill="#2E323A" stroke="#3A3F48"/>
+<rect class="bl3" x="781" y="155" width="20" height="3.5" rx="1.5"/>
+<rect x="816" y="126" width="38" height="38" rx="7" fill="#2E323A" stroke="#3A3F48"/>
+<rect class="bl4" x="825" y="155" width="20" height="3.5" rx="1.5"/>
+<g class="bstuck"><rect class="ring" x="814" y="124" width="42" height="42" rx="9" fill="none" stroke="#E5484D" stroke-width="2"/></g>
+<rect x="860" y="126" width="38" height="38" rx="7" fill="#2E323A" stroke="#3A3F48"/>
+<rect class="bl5" x="869" y="155" width="20" height="3.5" rx="1.5"/>
+<g class="bnote"><text class="f" x="932" y="112" font-size="15" font-weight="700" fill="#C02A2F">2 LEDs stuck on</text><text class="f" x="932" y="134" font-size="13" fill="#5B6573">over lights that are off</text></g>
+</g>
+<g transform="translate(0 254)">
+<rect x="28" y="0" width="1144" height="190" rx="18" fill="#fff" stroke="#E3E8EF"/>
+<text class="f" x="52" y="34" font-size="17" font-weight="700" fill="#0B6F92">Now</text>
+<text class="f" x="52" y="56" font-size="13" fill="#5B6573">One paced queue per hub: relay commands first, then each LED update in turn.</text>
+<rect x="52" y="74" width="230" height="96" rx="12" fill="#F7F9FC" stroke="#E3E8EF"/>
+<rect class="btn" x="66" y="88" width="72" height="28" rx="14"/><text class="f" x="102" y="107" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">All off</text>
+<path class="bulb" d="M162 91a8 8 0 0 0-4.5 14.6V109h9v-3.4A8 8 0 0 0 162 91z"/>
+<rect x="158" y="110" width="8" height="2.5" rx="1" fill="#C9D2DE"/>
+<path class="bulb" d="M200 91a8 8 0 0 0-4.5 14.6V109h9v-3.4A8 8 0 0 0 200 91z"/>
+<rect x="196" y="110" width="8" height="2.5" rx="1" fill="#C9D2DE"/>
+<path class="bulb" d="M238 91a8 8 0 0 0-4.5 14.6V109h9v-3.4A8 8 0 0 0 238 91z"/>
+<rect x="234" y="110" width="8" height="2.5" rx="1" fill="#C9D2DE"/>
+<path class="bulb" d="M162 131a8 8 0 0 0-4.5 14.6V149h9v-3.4A8 8 0 0 0 162 131z"/>
+<rect x="158" y="150" width="8" height="2.5" rx="1" fill="#C9D2DE"/>
+<path class="bulb" d="M200 131a8 8 0 0 0-4.5 14.6V149h9v-3.4A8 8 0 0 0 200 131z"/>
+<rect x="196" y="150" width="8" height="2.5" rx="1" fill="#C9D2DE"/>
+<path class="bulb" d="M238 131a8 8 0 0 0-4.5 14.6V149h9v-3.4A8 8 0 0 0 238 131z"/>
+<rect x="234" y="150" width="8" height="2.5" rx="1" fill="#C9D2DE"/>
+<text class="f" x="66" y="158" font-size="12" fill="#5B6573">6 lights off</text>
+<path d="M300 122 H740" stroke="#E3E8EF" stroke-width="2" stroke-dasharray="4 6"/>
+<g transform="translate(300 116)"><rect class="nf0" width="14" height="10" rx="3" fill="#0B6F92"/></g>
+<g transform="translate(300 116)"><rect class="nf1" width="14" height="10" rx="3" fill="#0B6F92"/></g>
+<g transform="translate(300 116)"><rect class="nf2" width="14" height="10" rx="3" fill="#0B6F92"/></g>
+<g transform="translate(300 116)"><rect class="nf3" width="14" height="10" rx="3" fill="#0B6F92"/></g>
+<g transform="translate(300 116)"><rect class="nf4" width="14" height="10" rx="3" fill="#0B6F92"/></g>
+<g transform="translate(300 116)"><rect class="nf5" width="14" height="10" rx="3" fill="#0B6F92"/></g>
+<rect x="760" y="70" width="150" height="104" rx="12" fill="#22252B"/>
+<rect x="772" y="80" width="38" height="38" rx="7" fill="#2E323A" stroke="#3A3F48"/>
+<rect class="nl0" x="781" y="109" width="20" height="3.5" rx="1.5"/>
+<rect x="816" y="80" width="38" height="38" rx="7" fill="#2E323A" stroke="#3A3F48"/>
+<rect class="nl1" x="825" y="109" width="20" height="3.5" rx="1.5"/>
+<rect x="860" y="80" width="38" height="38" rx="7" fill="#2E323A" stroke="#3A3F48"/>
+<rect class="nl2" x="869" y="109" width="20" height="3.5" rx="1.5"/>
+<rect x="772" y="126" width="38" height="38" rx="7" fill="#2E323A" stroke="#3A3F48"/>
+<rect class="nl3" x="781" y="155" width="20" height="3.5" rx="1.5"/>
+<rect x="816" y="126" width="38" height="38" rx="7" fill="#2E323A" stroke="#3A3F48"/>
+<rect class="nl4" x="825" y="155" width="20" height="3.5" rx="1.5"/>
+<rect x="860" y="126" width="38" height="38" rx="7" fill="#2E323A" stroke="#3A3F48"/>
+<rect class="nl5" x="869" y="155" width="20" height="3.5" rx="1.5"/>
+<g class="nok"><text class="f" x="932" y="112" font-size="15" font-weight="700" fill="#1C8A52">All 6 LEDs follow</text><text class="f" x="932" y="134" font-size="13" fill="#5B6573">one frame at a time</text></g>
+</g>
+</svg>

@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="t d">
+  <title id="t">AR HDL BUSPRO</title>
+  <desc id="d">Home Assistant and an HDL Buspro bus connected by a live data line, with lights, relays, curtains, climate, sensors and keypads lighting up in turn.</desc>
+  <defs>
+    <linearGradient id="bus" x1="0" x2="1">
+      <stop offset="0" stop-color="#18BCF2"/>
+      <stop offset="1" stop-color="#9B1FB5"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7FBFF"/>
+      <stop offset="1" stop-color="#F3EEFA"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .f{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+      .pkt{animation:run 2.4s linear infinite}
+      .pkt.b{animation-delay:.8s}.pkt.c{animation-delay:1.6s}
+      .back{animation:back 2.4s linear infinite;animation-delay:.4s}
+      .back.b{animation-delay:1.6s}
+      @keyframes run{0%{transform:translateX(0);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateX(560px);opacity:0}}
+      @keyframes back{0%{transform:translateX(560px);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateX(0);opacity:0}}
+      .chip rect.bg{fill:#fff;stroke:#E3E8EF}
+      .chip .ic{fill:#C9D2DE;transition:fill .3s}
+      .chip{animation:lit 6s infinite}
+      .chip .halo{opacity:0;animation:halo 6s infinite}
+      .c1,.c1 .halo{animation-delay:0s}.c2,.c2 .halo{animation-delay:1s}.c3,.c3 .halo{animation-delay:2s}
+      .c4,.c4 .halo{animation-delay:3s}.c5,.c5 .halo{animation-delay:4s}.c6,.c6 .halo{animation-delay:5s}
+      @keyframes halo{0%,100%{opacity:0}4%,14%{opacity:1}22%{opacity:0}}
+      .house{animation:bob 3s ease-in-out infinite;transform-origin:150px 150px}
+      @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+      .pulse{animation:pulse 2.4s ease-out infinite;transform-origin:center;transform-box:fill-box}
+      @keyframes pulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+      .blink{animation:blink 1.2s steps(2) infinite}
+      @keyframes blink{50%{opacity:.25}}
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="440" rx="24" fill="url(#sky)"/>
+  <rect x="0.5" y="0.5" width="1199" height="439" rx="24" fill="none" stroke="#E6E1F0"/>
+
+  <!-- Home Assistant house -->
+  <g class="house">
+    <circle class="pulse" cx="150" cy="150" r="58" fill="#18BCF2" opacity=".25"/>
+    <path d="M150 78 L222 140 L206 140 L206 214 L94 214 L94 140 L78 140 Z" fill="#18BCF2"/>
+    <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round">
+      <path d="M150 214 V150"/>
+      <path d="M150 178 L126 158"/>
+      <path d="M150 166 L174 146"/>
+    </g>
+    <g fill="#18BCF2" stroke="#fff" stroke-width="5">
+      <circle cx="150" cy="140" r="11"/>
+      <circle cx="122" cy="154" r="11"/>
+      <circle cx="178" cy="142" r="11"/>
+    </g>
+  </g>
+  <text class="f" x="150" y="248" text-anchor="middle" font-size="15" font-weight="600" fill="#0B6F92">Home Assistant</text>
+
+  <!-- Bus line -->
+  <g>
+    <rect x="270" y="143" width="580" height="10" rx="5" fill="url(#bus)" opacity=".25"/>
+    <line x1="276" y1="148" x2="844" y2="148" stroke="url(#bus)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <rect x="262" y="136" width="14" height="24" rx="4" fill="#18BCF2"/>
+    <rect x="844" y="136" width="14" height="24" rx="4" fill="#9B1FB5"/>
+    <g filter="url(#glow)">
+      <circle class="pkt" cx="280" cy="148" r="7" fill="#18BCF2"/>
+      <circle class="pkt b" cx="280" cy="148" r="7" fill="#4FC3F7"/>
+      <circle class="pkt c" cx="280" cy="148" r="7" fill="#18BCF2"/>
+      <rect class="back" x="274" y="142" width="12" height="12" rx="3" fill="#B34FD0"/>
+      <rect class="back b" x="274" y="142" width="12" height="12" rx="3" fill="#9B1FB5"/>
+    </g>
+    <text class="f" x="560" y="122" text-anchor="middle" font-size="14" fill="#5B6573">UDP 6000 · HDL Buspro gateway · 9600-baud bus</text>
+  </g>
+
+  <!-- HDL wordmark -->
+  <text class="f" x="1010" y="186" text-anchor="middle" font-size="112" font-weight="900" fill="#9B1FB5" letter-spacing="-4">HDL</text>
+  <circle cx="1112" cy="98" r="9" fill="none" stroke="#9B1FB5" stroke-width="2.5"/>
+  <text class="f" x="1112" y="102.5" text-anchor="middle" font-size="11" font-weight="700" fill="#9B1FB5">R</text>
+  <text class="f" x="1010" y="226" text-anchor="middle" font-size="15" font-weight="600" fill="#7A2190">Buspro · Wireless Buspro</text>
+
+  <!-- Title -->
+  <text class="f" x="600" y="300" text-anchor="middle" font-size="30" font-weight="800" fill="#1F2937" letter-spacing="1">AR HDL BUSPRO</text>
+  <text class="f" x="600" y="326" text-anchor="middle" font-size="15" fill="#5B6573">Point it at your gateway, press Scan bus, tick what you want. Done.</text>
+
+  <!-- Device chips -->
+  <g transform="translate(150 352)">
+    <g class="chip c1">
+      <rect class="halo" x="-4" y="-4" width="140" height="56" rx="16" fill="#FFF4D6" stroke="#F6C343"/>
+      <rect class="bg" x="0" y="0" width="132" height="48" rx="13"/>
+      <circle cx="26" cy="24" r="14" fill="#FFF1CC"/>
+      <path d="M26 13a8 8 0 0 0-4.5 14.6V31h9v-3.4A8 8 0 0 0 26 13z" fill="#F5B301"/>
+      <rect x="22" y="32" width="8" height="3" rx="1" fill="#F5B301"/>
+      <text class="f" x="48" y="29" font-size="14" font-weight="600" fill="#1F2937">Lights</text>
+    </g>
+    <g class="chip c2" transform="translate(152 0)">
+      <rect class="halo" x="-4" y="-4" width="140" height="56" rx="16" fill="#E2F6FD" stroke="#18BCF2"/>
+      <rect class="bg" x="0" y="0" width="132" height="48" rx="13"/>
+      <circle cx="26" cy="24" r="14" fill="#E2F6FD"/>
+      <rect x="15" y="18" width="22" height="12" rx="6" fill="#18BCF2"/>
+      <circle cx="31" cy="24" r="4" fill="#fff"/>
+      <text class="f" x="48" y="29" font-size="14" font-weight="600" fill="#1F2937">Relays</text>
+    </g>
+    <g class="chip c3" transform="translate(304 0)">
+      <rect class="halo" x="-4" y="-4" width="140" height="56" rx="16" fill="#F1E6F7" stroke="#9B1FB5"/>
+      <rect class="bg" x="0" y="0" width="132" height="48" rx="13"/>
+      <circle cx="26" cy="24" r="14" fill="#F1E6F7"/>
+      <path d="M16 14h20M18 14v20M34 14v20" stroke="#9B1FB5" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M18 16q4 9 0 18M34 16q-4 9 0 18" stroke="#9B1FB5" stroke-width="2" fill="none"/>
+      <text class="f" x="48" y="29" font-size="14" font-weight="600" fill="#1F2937">Curtains</text>
+    </g>
+    <g class="chip c4" transform="translate(456 0)">
+      <rect class="halo" x="-4" y="-4" width="140" height="56" rx="16" fill="#FDE8E3" stroke="#F0643C"/>
+      <rect class="bg" x="0" y="0" width="132" height="48" rx="13"/>
+      <circle cx="26" cy="24" r="14" fill="#FDE8E3"/>
+      <path d="M26 13v22M16.5 18.5l19 11M16.5 29.5l19-11" stroke="#F0643C" stroke-width="2.5" stroke-linecap="round"/>
+      <text class="f" x="48" y="29" font-size="14" font-weight="600" fill="#1F2937">Climate</text>
+    </g>
+    <g class="chip c5" transform="translate(608 0)">
+      <rect class="halo" x="-4" y="-4" width="140" height="56" rx="16" fill="#E3F6EC" stroke="#22A565"/>
+      <rect class="bg" x="0" y="0" width="132" height="48" rx="13"/>
+      <circle cx="26" cy="24" r="14" fill="#E3F6EC"/>
+      <circle cx="24" cy="15" r="3.2" fill="#22A565"/>
+      <path d="M24 19l-4 7 5 2-2 8M22 23l7 3M20 26l-3 5" stroke="#22A565" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <text class="f" x="48" y="29" font-size="14" font-weight="600" fill="#1F2937">Sensors</text>
+    </g>
+    <g class="chip c6" transform="translate(760 0)">
+      <rect class="halo" x="-4" y="-4" width="140" height="56" rx="16" fill="#E2F6FD" stroke="#18BCF2"/>
+      <rect class="bg" x="0" y="0" width="132" height="48" rx="13"/>
+      <rect x="13" y="12" width="26" height="24" rx="5" fill="#2B2F36"/>
+      <rect x="17" y="16" width="8" height="7" rx="2" fill="#3A3F48"/><rect x="27" y="16" width="8" height="7" rx="2" fill="#3A3F48"/>
+      <rect x="17" y="25" width="8" height="7" rx="2" fill="#3A3F48"/><rect x="27" y="25" width="8" height="7" rx="2" fill="#3A3F48"/>
+      <rect class="blink" x="18.5" y="21" width="5" height="1.6" fill="#18BCF2"/>
+      <rect x="28.5" y="30" width="5" height="1.6" fill="#18BCF2"/>
+      <text class="f" x="48" y="29" font-size="14" font-weight="600" fill="#1F2937">Keypads</text>
+    </g>
+  </g>
+</svg>
