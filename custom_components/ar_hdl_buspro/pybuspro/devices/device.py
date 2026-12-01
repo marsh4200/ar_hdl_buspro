@@ -525,6 +525,14 @@ class Device:
         self._awaiting_ack = True
         seq = getattr(self, "_cmd_seq", 0)
         sent_at = self._buspro.loop.time()
+        # Called once the frame has really left (sends are paced and may have
+        # waited in the queue): count the reply time, and the stale-reply
+        # window, from now rather than from when the click was queued.
+        inflight = getattr(self, "_inflight", None)
+        if inflight:
+            for k, c in enumerate(inflight):
+                if c[2] == seq:
+                    inflight[k] = (sent_at, c[1], c[2])
 
         def _still_pending() -> bool:
             return (

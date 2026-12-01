@@ -1,6 +1,8 @@
 """Network interface tying UDP transport to the telegram helper."""
 from __future__ import annotations
 
+import asyncio
+import heapq
 import logging
 
 from ..helpers.telegram_helper import HA_SOURCE_ADDRESS, TelegramHelper
@@ -21,6 +23,11 @@ class NetworkInterface:
         self.udp_client: UDPClient | None = None
         self.callback = None
         self._locked_warned_at: float | None = None
+        # outbound pacing (see send_telegram)
+        self._send_queue: list = []
+        self._send_seq = 0
+        self._send_next_at = 0.0
+        self._send_pump: asyncio.Task | None = None
         self._init_udp_client()
         self._th = TelegramHelper(buspro)
 
@@ -204,8 +211,66 @@ class NetworkInterface:
             "options, or request one at https://activatelicense.arsmarthome.co.za"
         )
 
+    # ----- one frame onto the bus at a time ---------------------------------
+    # The RS485 bus behind the gateway runs at 9600 baud: about 50 frames a
+    # second, and every command also gets a reply. Up to 6.x every frame went
+    # out the moment it was asked for, so "All On" for a room or the whole
+    # house put every light's command on the network in the same millisecond.
+    # The gateway's buffer overflowed and dropped frames, late replies looked
+    # like lost ones and were resent, modules that couldn't answer through the
+    # backlog were marked offline, and some lights never got the last press.
+    # Now everything sent (commands, status reads, keypad LEDs, probes) waits
+    # its turn and goes out at least SEND_GAP apart, so the bus never gets more
+    # than it can carry. Commands go ahead of status reads in the queue, so a
+    # press isn't stuck behind background polling. On an idle bus a frame
+    # still goes out immediately.
+    SEND_GAP = 0.04
+
+    @staticmethod
+    def _send_priority(telegram) -> int:
+        """0 = commands and replies (go first), 1 = reads / polls."""
+        name = getattr(getattr(telegram, "operate_code", None), "name", "") or ""
+        return 1 if name.startswith("Read") else 0
+
+    async def _wait_turn(self, prio: int) -> None:
+        loop = asyncio.get_running_loop()
+        now = loop.time()
+        if not self._send_queue and now >= self._send_next_at:
+            self._send_next_at = now + self.SEND_GAP
+            return
+        fut = loop.create_future()
+        self._send_seq += 1
+        heapq.heappush(self._send_queue, (prio, self._send_seq, fut))
+        stats = getattr(self.buspro, "bus_stats", None)
+        if isinstance(stats, dict):
+            stats["send_queued"] = stats.get("send_queued", 0) + 1
+            if len(self._send_queue) > stats.get("send_queue_peak", 0):
+                stats["send_queue_peak"] = len(self._send_queue)
+        if self._send_pump is None or self._send_pump.done():
+            self._send_pump = loop.create_task(self._run_send_queue())
+        await fut
+
+    async def _run_send_queue(self) -> None:
+        loop = asyncio.get_running_loop()
+        while self._send_queue:
+            wait = self._send_next_at - loop.time()
+            if wait > 0:
+                await asyncio.sleep(wait)
+            while self._send_queue:
+                _, _, fut = heapq.heappop(self._send_queue)
+                if not fut.done():  # its sender may have been cancelled
+                    self._send_next_at = loop.time() + self.SEND_GAP
+                    fut.set_result(None)
+                    break
+            await asyncio.sleep(0)  # let that sender put its frame out
+
     async def send_telegram(self, telegram) -> None:
-        """Serialize and send a telegram."""
+        """Serialize and send a telegram (paced: see SEND_GAP).
+
+        Returns once the frame has actually gone out, so a caller timing the
+        reply (the ack watch) starts counting from then, not from when it was
+        queued.
+        """
         if not self._send_permitted():
             self._warn_locked_once()
             return
@@ -213,6 +278,7 @@ class NetworkInterface:
         message = self._th.build_send_buffer(telegram)
         if message is None:
             return
+        await self._wait_turn(self._send_priority(telegram))
         if self.buspro.logger.isEnabledFor(logging.DEBUG):
             # Re-parsing every outbound frame just to log it is only worth
             # doing when someone is actually reading the debug log.
