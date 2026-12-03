@@ -33,7 +33,13 @@
           "gateway_port": "Gateway port",
           "local_ip": "Local IP (optional)"
         }
+      },
+      "gateway_search": {
+        "title": "Detect gateway"
       }
+    },
+    "progress": {
+      "gateway_search": "{search_image}\n\nLooking for HDL Buspro gateways on your network…"
     },
     "error": {
       "cannot_connect": "Could not reach the gateway at the supplied address.",
@@ -111,7 +117,7 @@
       },
       "scan_results": {
         "title": "Discovered devices",
-        "description": "Found {found} device(s) on the bus ({new} new), grouped by type. Open a group and tick the ones to import, or switch on “select everything” for that group. Each line shows the address, raw HDL type code and channel count. With “split channels” on, a multi-channel device is imported as one entity per channel; turn it off to import a single entity you can configure by hand. Everything gets sensible defaults you can refine via Edit a device. If a dimmer module shows up under Relays, find its raw type code in the label (or the scan log) and add it to the dimmer type codes box - those codes are remembered and always import as dimmable lights.",
+        "description": "Found {found} device(s) on the bus ({new} new), grouped by type. In each group, new devices are listed first and the ones already in your config underneath. Tick the ones to import, or switch on “select everything” to tick all the new ones in that group. Ticking a device that's already in config only adds channels it's missing. Each line shows the address, raw HDL type code and channel count. With “split channels” on, a multi-channel device is imported as one entity per channel; turn it off to import a single entity you can configure by hand. Everything gets sensible defaults you can refine via Edit a device. If a dimmer module shows up under Relays, find its raw type code in the label (or the scan log) and add it to the dimmer type codes box - those codes are remembered and always import as dimmable lights. Logic switches are the universal switches stored on a logic module, by the names given to them in HDL Studio (unnamed ones aren't listed). They import as read-only sensors that follow the switch, so Home Assistant never fires your logic.",
         "data": {
           "discovered": "Devices to import",
           "split_channels": "Split multi-channel devices into one entity per channel",
@@ -122,63 +128,80 @@
             "name": "Dimmers",
             "data": {
               "select_all": "Select everything in this group",
-              "discovered": "Devices to import"
+              "discovered": "New on the bus",
+              "discovered_configured": "Already in config"
             }
           },
           "cat_colour": {
             "name": "Colour lights",
             "data": {
               "select_all": "Select everything in this group",
-              "discovered": "Devices to import"
+              "discovered": "New on the bus",
+              "discovered_configured": "Already in config"
             }
           },
           "cat_relays": {
             "name": "Relays",
             "data": {
               "select_all": "Select everything in this group",
-              "discovered": "Devices to import"
+              "discovered": "New on the bus",
+              "discovered_configured": "Already in config"
             }
           },
           "cat_curtains": {
             "name": "Curtains",
             "data": {
               "select_all": "Select everything in this group",
-              "discovered": "Devices to import"
+              "discovered": "New on the bus",
+              "discovered_configured": "Already in config"
             }
           },
           "cat_climate": {
             "name": "Climate",
             "data": {
               "select_all": "Select everything in this group",
-              "discovered": "Devices to import"
+              "discovered": "New on the bus",
+              "discovered_configured": "Already in config"
             }
           },
           "cat_sensors": {
             "name": "Sensors",
             "data": {
               "select_all": "Select everything in this group",
-              "discovered": "Devices to import"
+              "discovered": "New on the bus",
+              "discovered_configured": "Already in config"
             }
           },
           "cat_inputs": {
             "name": "Dry contact inputs",
             "data": {
               "select_all": "Select everything in this group",
-              "discovered": "Devices to import"
+              "discovered": "New on the bus",
+              "discovered_configured": "Already in config"
+            }
+          },
+          "cat_logic_switches": {
+            "name": "Logic switches",
+            "data": {
+              "select_all": "Select everything in this group",
+              "discovered": "New on the bus",
+              "discovered_configured": "Already in config"
             }
           },
           "cat_keypads": {
             "name": "Keypads and panels",
             "data": {
               "select_all": "Select everything in this group",
-              "discovered": "Devices to import"
+              "discovered": "New on the bus",
+              "discovered_configured": "Already in config"
             }
           },
           "cat_gateways": {
             "name": "Gateways and logic",
             "data": {
               "select_all": "Select everything in this group",
-              "discovered": "Devices to import"
+              "discovered": "New on the bus",
+              "discovered_configured": "Already in config"
             }
           }
         }
@@ -734,11 +757,15 @@
         "data_description": {
           "travel_time": "Default 15 s. Time one full run with a stopwatch."
         }
+      },
+      "detect_gateway_search": {
+        "title": "Detect gateway"
       }
     },
     "progress": {
-      "bus_scan": "Listening on the bus… {seconds_left}s remaining.",
-      "bus_scan_confirming": "Listen window is done — confirming channel counts on the devices found so far…"
+      "bus_scan": "{scan_image}\n\nListening on the bus… **{seconds_left}s** remaining.\n\n{devices_heard} device(s) heard so far.",
+      "bus_scan_confirming": "{scan_image}\n\nListen window is done. Asking each of the {devices_found} device(s) found what it is…",
+      "gateway_search": "{search_image}\n\nLooking for HDL Buspro gateways on your network…"
     },
     "error": {
       "cannot_connect": "Could not reach the gateway at the supplied address.",

@@ -547,10 +547,20 @@ async def async_setup_manager(hass: HomeAssistant, version: str = "") -> None:
         _LOGGER.warning("AR HDL Manager sidebar page could not be added: %s", err)
 
 
-async def _async_register_panel(hass: HomeAssistant, version: str) -> None:
+DATA_STATIC_REGISTERED = f"{DOMAIN}_static_registered"
+
+
+async def async_register_static(hass: HomeAssistant) -> None:
+    """Serve frontend/ (the sidebar page and the setup animations), once.
+
+    Called from the sidebar setup and from the config flow, which can run
+    before any hub exists (first install) and needs its animations served.
+    """
+    if hass.data.get(DATA_STATIC_REGISTERED):
+        return
     http = getattr(hass, "http", None)
-    if http is None or "frontend" not in hass.config.components:
-        return  # no web UI on this install: the API is still there
+    if http is None:
+        return
     try:
         from homeassistant.components.http import StaticPathConfig
 
@@ -559,6 +569,14 @@ async def _async_register_panel(hass: HomeAssistant, version: str) -> None:
         )
     except ImportError:  # Home Assistant before 2024.7
         http.register_static_path(STATIC_URL, str(FRONTEND_DIR), False)
+    hass.data[DATA_STATIC_REGISTERED] = True
+
+
+async def _async_register_panel(hass: HomeAssistant, version: str) -> None:
+    http = getattr(hass, "http", None)
+    if http is None or "frontend" not in hass.config.components:
+        return  # no web UI on this install: the API is still there
+    await async_register_static(hass)
     from homeassistant.components import panel_custom
     from homeassistant.setup import async_setup_component
 

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120" width="320" height="120" role="img" aria-label="Listening on the bus">
+<style>
+.dv{fill:#8fa1ad;fill-opacity:.35;stroke:#8fa1ad;stroke-width:1.5;animation:flash 1s ease-out infinite}
+@keyframes flash{0%,100%{fill:#8fa1ad;fill-opacity:.35}18%{fill:#03a9f4;fill-opacity:1}45%{fill:#03a9f4;fill-opacity:.35}}
+.pk{fill:#03a9f4;animation:run 1s cubic-bezier(.35,.1,.6,1) infinite}
+.pk2{animation-delay:.08s;opacity:.45}
+@keyframes run{0%{transform:translateX(0);opacity:0}6%{opacity:1}85%{opacity:1}100%{transform:translateX(262px);opacity:0}}
+.rp{fill:none;stroke:#03a9f4;stroke-width:2;transform-origin:27px 60px;animation:rip 1s ease-out infinite}
+@keyframes rip{0%{transform:scale(.6);opacity:.8}70%,100%{transform:scale(1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<circle class="rp" cx="27" cy="60" r="22"/>
+<line x1="44" y1="57" x2="305" y2="57" stroke="#8fa1ad" stroke-width="2" stroke-opacity=".55"/><line x1="44" y1="63" x2="305" y2="63" stroke="#8fa1ad" stroke-width="2" stroke-opacity=".55"/><line x1="95" y1="48" x2="95" y2="60" stroke="#8fa1ad" stroke-width="2" stroke-opacity=".6"/><rect class="dv" style="animation-delay:0.15s" x="86" y="21" width="18" height="18" rx="4"/><line x1="135" y1="72" x2="135" y2="60" stroke="#8fa1ad" stroke-width="2" stroke-opacity=".6"/><rect class="dv" style="animation-delay:0.26s" x="126" y="81" width="18" height="18" rx="4"/><line x1="175" y1="48" x2="175" y2="60" stroke="#8fa1ad" stroke-width="2" stroke-opacity=".6"/><rect class="dv" style="animation-delay:0.37s" x="166" y="21" width="18" height="18" rx="4"/><line x1="215" y1="72" x2="215" y2="60" stroke="#8fa1ad" stroke-width="2" stroke-opacity=".6"/><rect class="dv" style="animation-delay:0.48s" x="206" y="81" width="18" height="18" rx="4"/><line x1="255" y1="48" x2="255" y2="60" stroke="#8fa1ad" stroke-width="2" stroke-opacity=".6"/><rect class="dv" style="animation-delay:0.59s" x="246" y="21" width="18" height="18" rx="4"/><line x1="295" y1="72" x2="295" y2="60" stroke="#8fa1ad" stroke-width="2" stroke-opacity=".6"/><rect class="dv" style="animation-delay:0.70s" x="286" y="81" width="18" height="18" rx="4"/>
+<circle class="pk" cx="44" cy="60" r="5"/><circle class="pk pk2" cx="44" cy="60" r="3.5"/>
+<rect x="10" y="42" width="34" height="36" rx="7" fill="#03a9f4"/><circle cx="21" cy="54" r="2.4" fill="#fff"/><circle cx="27" cy="54" r="2.4" fill="#fff" opacity=".6"/><rect x="17" y="64" width="20" height="4" rx="2" fill="#fff" opacity=".85"/></svg>

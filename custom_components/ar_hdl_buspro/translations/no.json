@@ -25,7 +25,13 @@
           "contact_email": "E-post"
         },
         "submit": "Be om lisens"
+      },
+      "gateway_search": {
+        "title": "Finn gateway"
       }
+    },
+    "progress": {
+      "gateway_search": "{search_image}\n\nSer etter HDL Buspro-gatewayer på nettverket ditt …"
     },
     "error": {
       "cannot_connect": "Kunne ikke nå gatewayen på den oppgitte adressen.",
@@ -72,7 +78,7 @@
       },
       "scan_results": {
         "title": "Oppdagede enheter",
-        "description": "Fant {found} enhet(er) på bussen ({new} nye). Enhetene er gruppert etter type. Åpne en gruppe og kryss av de du vil importere. Etiketten viser antatt type, rå HDL-typekode og antall kanaler. Med «del opp kanaler» på importeres en flerkanalsenhet som én enhet per kanal; slå det av for å importere én enhet du konfigurerer manuelt. Alt får fornuftige standardverdier som du kan justere via Rediger enhet.",
+        "description": "Fant {found} enhet(er) på bussen ({new} nye). Enhetene er gruppert etter type. I hver gruppe står nye enheter først, og de som allerede er i konfigurasjonen, står under. Å krysse av en enhet som allerede er i konfigurasjonen, legger bare til kanaler som mangler. Åpne en gruppe og kryss av de du vil importere. Etiketten viser antatt type, rå HDL-typekode og antall kanaler. Med «del opp kanaler» på importeres en flerkanalsenhet som én enhet per kanal; slå det av for å importere én enhet du konfigurerer manuelt. Alt får fornuftige standardverdier som du kan justere via Rediger enhet. Logikkbrytere er universalbryterne som ligger i en logikkmodul, med navnene de har fått i HDL Studio (brytere uten navn vises ikke). De importeres som skrivebeskyttede sensorer som følger bryteren, så Home Assistant utløser aldri logikken din.",
         "data": {
           "discovered": "Enheter som skal importeres",
           "split_channels": "Del flerkanalsenheter opp i én enhet per kanal",
@@ -83,63 +89,80 @@
             "name": "Dimmere",
             "data": {
               "select_all": "Velg alt i denne gruppen",
-              "discovered": "Enheter som skal importeres"
+              "discovered": "Nytt på bussen",
+              "discovered_configured": "Allerede i konfigurasjonen"
             }
           },
           "cat_colour": {
             "name": "Fargelys",
             "data": {
               "select_all": "Velg alt i denne gruppen",
-              "discovered": "Enheter som skal importeres"
+              "discovered": "Nytt på bussen",
+              "discovered_configured": "Allerede i konfigurasjonen"
             }
           },
           "cat_relays": {
             "name": "Releer",
             "data": {
               "select_all": "Velg alt i denne gruppen",
-              "discovered": "Enheter som skal importeres"
+              "discovered": "Nytt på bussen",
+              "discovered_configured": "Allerede i konfigurasjonen"
             }
           },
           "cat_curtains": {
             "name": "Gardiner",
             "data": {
               "select_all": "Velg alt i denne gruppen",
-              "discovered": "Enheter som skal importeres"
+              "discovered": "Nytt på bussen",
+              "discovered_configured": "Allerede i konfigurasjonen"
             }
           },
           "cat_climate": {
             "name": "Klima",
             "data": {
               "select_all": "Velg alt i denne gruppen",
-              "discovered": "Enheter som skal importeres"
+              "discovered": "Nytt på bussen",
+              "discovered_configured": "Allerede i konfigurasjonen"
             }
           },
           "cat_sensors": {
             "name": "Sensorer",
             "data": {
               "select_all": "Velg alt i denne gruppen",
-              "discovered": "Enheter som skal importeres"
+              "discovered": "Nytt på bussen",
+              "discovered_configured": "Allerede i konfigurasjonen"
             }
           },
           "cat_inputs": {
             "name": "Potensialfrie innganger",
             "data": {
               "select_all": "Velg alt i denne gruppen",
-              "discovered": "Enheter som skal importeres"
+              "discovered": "Nytt på bussen",
+              "discovered_configured": "Allerede i konfigurasjonen"
+            }
+          },
+          "cat_logic_switches": {
+            "name": "Logikkbrytere",
+            "data": {
+              "select_all": "Velg alt i denne gruppen",
+              "discovered": "Nytt på bussen",
+              "discovered_configured": "Allerede i konfigurasjonen"
             }
           },
           "cat_keypads": {
             "name": "Brytere og paneler",
             "data": {
               "select_all": "Velg alt i denne gruppen",
-              "discovered": "Enheter som skal importeres"
+              "discovered": "Nytt på bussen",
+              "discovered_configured": "Allerede i konfigurasjonen"
             }
           },
           "cat_gateways": {
             "name": "Gatewayer og logikk",
             "data": {
               "select_all": "Velg alt i denne gruppen",
-              "discovered": "Enheter som skal importeres"
+              "discovered": "Nytt på bussen",
+              "discovered_configured": "Allerede i konfigurasjonen"
             }
           }
         }
@@ -644,11 +667,15 @@
         "data_description": {
           "travel_time": "Standard 15 s. Ta tiden på en full kjøring."
         }
+      },
+      "detect_gateway_search": {
+        "title": "Finn gateway"
       }
     },
     "progress": {
-      "bus_scan": "Lytter på bussen … {seconds_left} sekunder igjen.",
-      "bus_scan_confirming": "Lyttevinduet er ferdig – bekrefter kanalantall på enhetene som er funnet så langt …"
+      "bus_scan": "{scan_image}\n\nLytter på bussen … **{seconds_left}** sekunder igjen.\n\n{devices_heard} enhet(er) hørt så langt.",
+      "bus_scan_confirming": "{scan_image}\n\nLyttevinduet er ferdig. Spør hver av de {devices_found} enhetene som er funnet hva den er …",
+      "gateway_search": "{search_image}\n\nSer etter HDL Buspro-gatewayer på nettverket ditt …"
     },
     "error": {
       "cannot_connect": "Kunne ikke nå gatewayen på den oppgitte adressen.",

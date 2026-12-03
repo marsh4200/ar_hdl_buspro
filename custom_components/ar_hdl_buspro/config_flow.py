@@ -198,7 +198,7 @@ from .classify import (
     rcu_plan,
     role_from_functions,
 )
-from . import ir_library
+from . import ir_library, logic_switch
 from .keypad_led import (
     TARGET_TYPE_SINGLE_CHANNEL,
     format_keypad_leds,
@@ -1239,6 +1239,9 @@ SCAN_CAT_CURTAINS = "cat_curtains"
 SCAN_CAT_CLIMATE = "cat_climate"
 SCAN_CAT_SENSORS = "cat_sensors"
 SCAN_CAT_INPUTS = "cat_inputs"
+# Universal switches that live on a logic module (logic_switch.py), offered
+# by the names given to them in HDL Studio. Imported read-only.
+SCAN_CAT_LOGIC_SWITCHES = "cat_logic_switches"
 SCAN_CAT_KEYPADS = "cat_keypads"
 SCAN_CAT_GATEWAYS = "cat_gateways"
 SCAN_CATEGORIES = (
@@ -1249,6 +1252,7 @@ SCAN_CATEGORIES = (
     SCAN_CAT_CLIMATE,
     SCAN_CAT_SENSORS,
     SCAN_CAT_INPUTS,
+    SCAN_CAT_LOGIC_SWITCHES,
     SCAN_CAT_KEYPADS,
     SCAN_CAT_GATEWAYS,
 )
@@ -1257,6 +1261,9 @@ SCAN_CATEGORIES_COLLAPSED = frozenset(
     {SCAN_CAT_INPUTS, SCAN_CAT_KEYPADS, SCAN_CAT_GATEWAYS}
 )
 CONF_SELECT_ALL = "select_all"
+# Inside each scan group, devices already in the config get their own list
+# under the new ones, so what's new is obvious at a glance.
+CONF_DISCOVERED_CONFIGURED = "discovered_configured"
 CONF_GATEWAY_CHOICE = "gateway_choice"
 CONF_GATEWAY_ACTION = "gateway_action"
 ACTION_ADD_HUB = "add_hub"
@@ -1455,6 +1462,36 @@ def _colour_feature_label(disc, feature: str) -> str:
     count = f"{len(layouts)} x " if len(layouts) > 1 else ""
     return f"{count}{kind} with colour wheel ({spans})"
 _FEATURE_SEP = "|"
+# Scan-line feature for one logic-module universal switch: "logic_uv:<no>".
+_LOGIC_UV_FEATURE = "logic_uv:"
+
+
+def _logic_switch_configured(devices: list, disc, number: int) -> bool:
+    """Is this logic module's universal switch already in the config?
+
+    Either as the read-only sensor the scan imports, or as a universal
+    switch someone added by hand for the same address and number.
+    """
+    for d in devices:
+        if (
+            d.get(CONF_SUBNET_ID) != disc.subnet_id
+            or d.get(CONF_DEVICE_ID) != disc.device_id
+        ):
+            continue
+        try:
+            sub = int(d.get(CONF_SUB_NUMBER, 0))
+        except (TypeError, ValueError):
+            continue
+        if sub != number:
+            continue
+        if d.get(CONF_DEVICE_TYPE) == DEVICE_TYPE_UNIVERSAL_SWITCH:
+            return True
+        if (
+            d.get(CONF_DEVICE_TYPE) == DEVICE_TYPE_BINARY_SENSOR
+            and d.get(CONF_BINARY_KIND) == BINARY_KIND_UNIVERSAL_SWITCH
+        ):
+            return True
+    return False
 
 
 def _disc_panel_features(disc, role: str) -> list[str]:
@@ -1612,6 +1649,29 @@ def _has_humidity(disc) -> bool:
         return payload[4] != 0xFF
     return bool(SENSOR_HAS_HUMIDITY.get(disc.type_code, False))
 
+async def _progress_image(hass, name: str) -> str:
+    """Markdown <img> for one of the setup animations in frontend/.
+
+    Passed to a progress step as a placeholder, so no URL lives in the
+    translation files. Makes sure the folder is served first: on a first
+    install the config flow runs before any hub (and so the sidebar page
+    that normally registers it) exists. The version query busts the
+    browser cache after an update.
+    """
+    from .licensing import _integration_version
+    from .manager import STATIC_URL, async_register_static
+
+    try:
+        await async_register_static(hass)
+    except Exception as err:  # noqa: BLE001 - cosmetic, never block setup
+        _LOGGER.debug("Could not serve the setup animations: %s", err)
+    version = await hass.async_add_executor_job(_integration_version)
+    return (
+        f'<img src="{STATIC_URL}/{name}?v={version or "0"}" alt="" '
+        'width="320" height="120">'
+    )
+
+
 class ARHDLConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for AR HDL BUSPRO."""
 
@@ -1620,6 +1680,10 @@ class ARHDLConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         """Initialize the flow."""
         self._discovered_gateways: list[Any] = []
+        # Gateway search runs as a progress step (magnifying glass) and the
+        # pick list is shown once it's done.
+        self._gateway_search: asyncio.Task | None = None
+        self._gateways_ready = False
         self._prefill: dict[str, Any] = {}
         self._license_seen = False
         self._pending_license_url = ""
@@ -1637,6 +1701,30 @@ class ARHDLConfigFlow(ConfigFlow, domain=DOMAIN):
             _LOGGER.warning("HDL gateway auto-detection failed: %s", err)
             self._discovered_gateways = []
 
+    async def async_step_gateway_search(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Probe UDP/6000 for gateways, showing the magnifying glass meanwhile."""
+        if self._gateway_search is None:
+            self._gateway_search = self.hass.async_create_task(
+                self._async_run_gateway_discovery(),
+                name=f"{DOMAIN} gateway search",
+            )
+        if not self._gateway_search.done():
+            return self.async_show_progress(
+                step_id="gateway_search",
+                progress_action="gateway_search",
+                description_placeholders={
+                    "search_image": await _progress_image(
+                        self.hass, "gateway_search.svg"
+                    ),
+                },
+                progress_task=self._gateway_search,
+            )
+        self._gateway_search = None
+        self._gateways_ready = True
+        return self.async_show_progress_done(next_step_id="user")
+
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -1652,6 +1740,7 @@ class ARHDLConfigFlow(ConfigFlow, domain=DOMAIN):
             if choice == CHOICE_RESCAN:
                 # Re-entering the step with no input triggers a fresh scan.
                 self._discovered_gateways = []
+                self._gateways_ready = False
                 return await self.async_step_user()
             if choice == CHOICE_MANUAL:
                 self._prefill = {}
@@ -1663,7 +1752,11 @@ class ARHDLConfigFlow(ConfigFlow, domain=DOMAIN):
             }
             return await self.async_step_manual()
 
-        await self._async_run_gateway_discovery()
+        if not self._gateways_ready:
+            # Search first, with the magnifying glass; the search step comes
+            # back here when it's done.
+            return await self.async_step_gateway_search()
+        self._gateways_ready = False  # coming back here later searches again
         if not self._discovered_gateways:
             # Nothing answered the broadcast probe (different L2 segment,
             # blocked broadcasts, ...) -- fall back to manual entry.
@@ -1913,6 +2006,11 @@ class ARHDLOptionsFlow(OptionsFlow):
         self._scan_started: float = 0.0
         self._scan_duration: int = DEFAULT_SCAN_DURATION
         self._scan_error: str | None = None
+        self._scanner: Any = None
+        self._scan_confirm_count: int | None = None
+        # Detect gateway: search task (magnifying glass) and its result.
+        self._gateway_search: asyncio.Task | None = None
+        self._found_gateways: list[Any] | None = None
         # Scan import: new climate entries waiting for their setpoint
         # limits (issue #48), and the options to save once they're done.
         self._climate_limit_queue: list[dict[str, Any]] = []
@@ -2171,6 +2269,36 @@ class ARHDLOptionsFlow(OptionsFlow):
         )
 
     # ----- gateway auto-detection ------------------------------------------
+    async def async_step_detect_gateway_search(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Probe the network for gateways, showing the magnifying glass."""
+        if self._gateway_search is None:
+            from .gateway_discovery import async_discover_gateways
+
+            self._gateway_search = self.hass.async_create_task(
+                async_discover_gateways(self.hass, timeout=GATEWAY_DISCOVERY_TIMEOUT),
+                name=f"{DOMAIN} gateway search",
+            )
+        if not self._gateway_search.done():
+            return self.async_show_progress(
+                step_id="detect_gateway_search",
+                progress_action="gateway_search",
+                description_placeholders={
+                    "search_image": await _progress_image(
+                        self.hass, "gateway_search.svg"
+                    ),
+                },
+                progress_task=self._gateway_search,
+            )
+        task, self._gateway_search = self._gateway_search, None
+        try:
+            self._found_gateways = list(task.result() or [])
+        except Exception as err:  # noqa: BLE001 - detection must never break the menu
+            _LOGGER.warning("HDL gateway auto-detection failed: %s", err)
+            self._found_gateways = []
+        return self.async_show_progress_done(next_step_id="detect_gateway")
+
     async def async_step_detect_gateway(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -2224,15 +2352,11 @@ class ARHDLOptionsFlow(OptionsFlow):
             # new gateway (and a freshly resolved source-IP filter).
             return self.async_create_entry(title="", data=dict(self._entry.options))
 
-        from .gateway_discovery import async_discover_gateways
-
-        try:
-            gateways = await async_discover_gateways(
-                self.hass, timeout=GATEWAY_DISCOVERY_TIMEOUT
-            )
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.warning("HDL gateway auto-detection failed: %s", err)
-            gateways = []
+        if self._found_gateways is None:
+            # Search first, with the magnifying glass; the search step comes
+            # back here when it's done.
+            return await self.async_step_detect_gateway_search()
+        gateways, self._found_gateways = self._found_gateways, None
         if not gateways:
             return self.async_abort(reason="no_gateways_found")
 
@@ -2288,6 +2412,28 @@ class ARHDLOptionsFlow(OptionsFlow):
         )
 
     # ----- bus scan: discover devices automatically ------------------------
+    def _scan_found_count(self) -> int:
+        """Devices the running scan has heard so far (0 if unknown)."""
+        return int(getattr(self._scanner, "found_count", 0) or 0)
+
+    def _update_scan_progress(self, fraction: float) -> None:
+        """Drive HA's progress ring where it has one (HA 2024.8+).
+
+        Older Home Assistant has no async_update_progress and keeps its
+        spinner; nothing else depends on this.
+        """
+        update = getattr(self, "async_update_progress", None)
+        if update is None:
+            return
+        try:
+            update(max(0.0, min(1.0, fraction)))
+        except Exception:  # noqa: BLE001 - cosmetic only, never break a scan
+            pass
+
+    async def _scan_image(self, name: str) -> str:
+        """Markdown <img> for one of the scan animations (see _progress_image)."""
+        return await _progress_image(self.hass, name)
+
     def _live_buspro(self):
         """Return the connected Buspro client for this entry, or None."""
         data = self.hass.data.get(DOMAIN, {}).get(self._entry.entry_id)
@@ -2319,6 +2465,8 @@ class ARHDLOptionsFlow(OptionsFlow):
             from .discovery import SCAN_TIMEOUT_MARGIN, BusScanner
 
             scanner = BusScanner(buspro)
+            self._scanner = scanner
+            self._scan_confirm_count = None
             self._scan_started = self.hass.loop.time()
             # The real scan runs independently in the background; the flow
             # only needs to know when it's done to move on.
@@ -2341,10 +2489,15 @@ class ARHDLOptionsFlow(OptionsFlow):
                     # Phase 1: broadcasting and listening for the duration the
                     # user picked - this is what the countdown counts down.
                     seconds_left = max(0, round(self._scan_duration - elapsed))
+                    self._update_scan_progress(elapsed / self._scan_duration)
                     return self.async_show_progress(
                         step_id="scan_bus",
                         progress_action="bus_scan",
-                        description_placeholders={"seconds_left": str(seconds_left)},
+                        description_placeholders={
+                            "seconds_left": str(seconds_left),
+                            "devices_heard": str(self._scan_found_count()),
+                            "scan_image": await self._scan_image("bus_scan.svg"),
+                        },
                         progress_task=tick,
                     )
                 # Phase 2: the listen window is over, but the scanner still
@@ -2355,13 +2508,24 @@ class ARHDLOptionsFlow(OptionsFlow):
                 # normally a few seconds, hard-capped well beyond that on a
                 # very large bus - so show a distinct message instead of
                 # freezing the countdown at 0.
+                # The count is frozen when this phase starts: the text must
+                # stay identical tick to tick, or HA redraws the image and
+                # restarts its (longer than one second) animation.
+                if self._scan_confirm_count is None:
+                    self._scan_confirm_count = self._scan_found_count()
+                    self._update_scan_progress(1.0)
                 return self.async_show_progress(
                     step_id="scan_bus",
                     progress_action="bus_scan_confirming",
+                    description_placeholders={
+                        "devices_found": str(self._scan_confirm_count),
+                        "scan_image": await self._scan_image("bus_confirm.svg"),
+                    },
                     progress_task=tick,
                 )
 
             task, self._scan_task = self._scan_task, None
+            self._scanner = None
             try:
                 self._scan_results = task.result()
             except (asyncio.TimeoutError, RuntimeError, OSError) as err:
@@ -2655,14 +2819,25 @@ class ARHDLOptionsFlow(OptionsFlow):
             (d.get(CONF_SUBNET_ID), d.get(CONF_DEVICE_ID)) for d in self.devices
         }
 
+        # Per group: new lines, and lines already in the config (shown in a
+        # second list underneath).
         grouped: dict[str, list[selector.SelectOptionDict]] = {
             cat: [] for cat in SCAN_CATEGORIES
         }
-        # The same lines as plain keys, for "select everything in this group".
+        grouped_configured: dict[str, list[selector.SelectOptionDict]] = {
+            cat: [] for cat in SCAN_CATEGORIES
+        }
+        # The new lines as plain keys, for "select everything in this group".
+        # Lines already in the config are left out: select-all is for new
+        # devices only.
         group_keys: dict[str, list[str]] = {cat: [] for cat in SCAN_CATEGORIES}
 
-        def _add(cat: str, value: str, label: str) -> None:
-            grouped[cat].append(selector.SelectOptionDict(value=value, label=label))
+        def _add(cat: str, value: str, label: str, configured: bool) -> None:
+            option = selector.SelectOptionDict(value=value, label=label)
+            if configured:
+                grouped_configured[cat].append(option)
+                return
+            grouped[cat].append(option)
             group_keys[cat].append(value)
 
         for disc in results:
@@ -2670,15 +2845,32 @@ class ARHDLOptionsFlow(OptionsFlow):
             already = (disc.subnet_id, disc.device_id) in existing_addrs
             features = _disc_panel_features(disc, role)
             colour_features = _disc_colour_features(disc, role)
-            label = self._discovery_label(disc, role, already)
+            # The list a line sits in says whether it's in the config, so the
+            # label no longer carries a "✓ in config" marker.
+            label = self._discovery_label(disc, role, False)
             if features and (role == ROLE_KEYPAD or role in HDL_NO_ENTITY_ROLES.values()):
                 # The panel line itself imports nothing: point at its
                 # feature lines instead of looking like a dead option.
                 label = label.replace(
                     "buttons only, no entities",
                     "buttons — its features are under Climate / Sensors",
-                ).replace("  \u2713 in config", "")
-            _add(self._scan_category(disc, role), disc.key, label)
+                )
+            logic_named = getattr(disc, "logic_switches", None) or {}
+            if logic_named and role == "logic":
+                label = label.replace(
+                    "  ·  no entities",
+                    "  ·  no entities — its universal switches are under "
+                    "Logic switches",
+                )
+            _add(self._scan_category(disc, role), disc.key, label, already)
+            for number, uv_name in logic_named.items():
+                _add(
+                    SCAN_CAT_LOGIC_SWITCHES,
+                    f"{disc.key}{_FEATURE_SEP}{_LOGIC_UV_FEATURE}{number}",
+                    f"{disc.address}  switch {number}  ·  \"{uv_name}\""
+                    f"  ·  {_disc_name(disc)}",
+                    _logic_switch_configured(self.devices, disc, number),
+                )
             name = _disc_name(disc)
             for feature in features:
                 feature_label = (
@@ -2691,26 +2883,24 @@ class ARHDLOptionsFlow(OptionsFlow):
                     feature_label = feature_label.replace(
                         "temperature sensor", "temperature + humidity", 1
                     )
-                if _panel_feature_configured(self.devices, disc, feature):
-                    feature_label += "  \u2713 in config"
                 _add(
                     SCAN_CAT_SENSORS
                     if feature == PANEL_FEATURE_TEMPERATURE
                     else SCAN_CAT_CLIMATE,
                     f"{disc.key}{_FEATURE_SEP}{feature}",
                     feature_label,
+                    _panel_feature_configured(self.devices, disc, feature),
                 )
             for feature in colour_features:
                 feature_label = (
                     f"{disc.address}  {_colour_feature_label(disc, feature)}"
                     f"  ·  {name}"
                 )
-                if _panel_feature_configured(self.devices, disc, feature):
-                    feature_label += "  \u2713 in config"
                 _add(
                     SCAN_CAT_COLOUR,
                     f"{disc.key}{_FEATURE_SEP}{feature}",
                     feature_label,
+                    _panel_feature_configured(self.devices, disc, feature),
                 )
 
         if user_input is not None:
@@ -2722,6 +2912,7 @@ class ARHDLOptionsFlow(OptionsFlow):
                 if not isinstance(picked, dict):
                     continue
                 chosen_keys.update(picked.get(CONF_DISCOVERED, []))
+                chosen_keys.update(picked.get(CONF_DISCOVERED_CONFIGURED, []))
                 if picked.get(CONF_SELECT_ALL):
                     chosen_keys.update(cat_keys)
             split = bool(user_input.get(CONF_SPLIT_CHANNELS, True))
@@ -2768,6 +2959,11 @@ class ARHDLOptionsFlow(OptionsFlow):
                     disc_key, feature = key.split(_FEATURE_SEP, 1)
                     disc = by_key.get(disc_key)
                     if disc is None:
+                        continue
+                    if feature.startswith(_LOGIC_UV_FEATURE):
+                        added += self._import_logic_switch(
+                            disc, feature[len(_LOGIC_UV_FEATURE):], devices
+                        )
                         continue
                     if feature in COLOUR_FEATURES:
                         new_groups = self._import_colour_feature(disc, feature, devices)
@@ -2893,27 +3089,37 @@ class ARHDLOptionsFlow(OptionsFlow):
             if (disc.subnet_id, disc.device_id) not in existing_addrs
         )
         schema: dict[Any, Any] = {}
+        def _pick_list(options: list[selector.SelectOptionDict]):
+            return selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=options,
+                    mode=selector.SelectSelectorMode.LIST,
+                    multiple=True,
+                )
+            )
+
         for cat in SCAN_CATEGORIES:
-            cat_options = grouped[cat]
-            if not cat_options:
+            new_options = grouped[cat]
+            configured_options = grouped_configured[cat]
+            if not new_options and not configured_options:
                 continue  # empty groups are not shown
+            fields: dict[Any, Any] = {}
+            if new_options:
+                # "New on the bus" first, with select-all for just these.
+                fields[vol.Optional(CONF_SELECT_ALL, default=False)] = (
+                    selector.BooleanSelector()
+                )
+                fields[vol.Optional(CONF_DISCOVERED, default=[])] = _pick_list(
+                    new_options
+                )
+            if configured_options:
+                # "Already in config" underneath. Ticking one only fills in
+                # channels that are missing; nothing is duplicated.
+                fields[vol.Optional(CONF_DISCOVERED_CONFIGURED, default=[])] = (
+                    _pick_list(configured_options)
+                )
             schema[vol.Required(cat)] = section(
-                vol.Schema(
-                    {
-                        vol.Optional(
-                            CONF_SELECT_ALL, default=False
-                        ): selector.BooleanSelector(),
-                        vol.Optional(
-                            CONF_DISCOVERED, default=[]
-                        ): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=cat_options,
-                                mode=selector.SelectSelectorMode.LIST,
-                                multiple=True,
-                            )
-                        ),
-                    }
-                ),
+                vol.Schema(fields),
                 {"collapsed": cat in SCAN_CATEGORIES_COLLAPSED},
             )
         return self.async_show_form(
@@ -3247,6 +3453,41 @@ class ARHDLOptionsFlow(OptionsFlow):
             )
             added += 1
         return added
+
+    @staticmethod
+    def _import_logic_switch(
+        disc, number_text: str, devices: list[dict[str, Any]]
+    ) -> int:
+        """Append one logic-module universal switch as a read-only sensor.
+
+        A binary sensor of kind universal_switch at the logic module's own
+        address: it reads the switch's state (0xE018) and follows the
+        module's replies, but never sends a command, so it can't fire the
+        logic. Named after the switch's Studio name. Skipped if that switch
+        is already configured. Returns how many were added (0 or 1).
+        """
+        try:
+            number = int(number_text)
+        except (TypeError, ValueError):
+            return 0
+        if not logic_switch.LOGIC_UV_MIN <= number <= logic_switch.LOGIC_UV_MAX:
+            return 0
+        if _logic_switch_configured(devices, disc, number):
+            return 0
+        name = (getattr(disc, "logic_switches", None) or {}).get(number)
+        devices.append(
+            {
+                "id": uuid.uuid4().hex,
+                CONF_DEVICE_TYPE: DEVICE_TYPE_BINARY_SENSOR,
+                CONF_NAME: name or f"{_disc_name(disc)} switch {number}",
+                CONF_SUBNET_ID: disc.subnet_id,
+                CONF_DEVICE_ID: disc.device_id,
+                CONF_BINARY_KIND: BINARY_KIND_UNIVERSAL_SWITCH,
+                CONF_SUB_NUMBER: number,
+                CONF_SCAN_INTERVAL: logic_switch.LOGIC_SWITCH_SCAN_INTERVAL,
+            }
+        )
+        return 1
 
     @staticmethod
     def _import_dry_contact_zones(
