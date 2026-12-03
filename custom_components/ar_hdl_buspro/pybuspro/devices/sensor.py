@@ -132,6 +132,9 @@ class Sensor(Device):
         self._dry_contact_1_status = None
         self._dry_contact_2_status = None
         self._universal_switch_status = OnOffStatus.OFF
+        # False until the universal switch's real state has been heard, so a
+        # switch that never answers shows unknown instead of a made-up off.
+        self._universal_switch_known = False
         self._channel_status = 0
         self._switch_status = 0
         # True once any telegram for this device has actually been decoded.
@@ -491,6 +494,7 @@ class Sensor(Device):
             status = payload[1]
             if switch_number == self._universal_switch_number:
                 self._universal_switch_status = status
+                self._universal_switch_known = True
                 self._call_device_updated()
             elif self._apply_motion_uv_switch(switch_number, status):
                 self._call_device_updated()
@@ -501,6 +505,7 @@ class Sensor(Device):
                 and self._universal_switch_number <= payload[0]
             ):
                 self._universal_switch_status = payload[self._universal_switch_number]
+                self._universal_switch_known = True
                 self._call_device_updated()
 
         elif op == OperateCode.UniversalSwitchControlResponse:
@@ -508,6 +513,7 @@ class Sensor(Device):
             status = payload[1]
             if switch_number == self._universal_switch_number:
                 self._universal_switch_status = status
+                self._universal_switch_known = True
                 self._call_device_updated()
             elif self._apply_motion_uv_switch(switch_number, status):
                 self._call_device_updated()
@@ -692,8 +698,21 @@ class Sensor(Device):
         return self._dry_contact_2_status == 1
 
     @property
-    def universal_switch_is_on(self) -> bool:
-        return self._universal_switch_status == 1
+    def universal_switch_is_on(self) -> bool | None:
+        """On for any non-zero status, None until the state is known.
+
+        HDL writes 255 for ON (HDL Studio's logic test button, keypads), some
+        firmware 1; only 0 is off. Before the first reply the state is
+        unknown, not off.
+        """
+        if not self._universal_switch_known:
+            return None
+        status = self._universal_switch_status
+        status = getattr(status, "value", status)
+        try:
+            return int(status) != 0
+        except (TypeError, ValueError):
+            return None
 
     @property
     def single_channel_is_on(self) -> bool:

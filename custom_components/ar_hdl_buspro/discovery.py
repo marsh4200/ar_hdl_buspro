@@ -50,7 +50,7 @@ from .classify import (
     parse_module_reply,
     triples,
 )
-from . import ir_library
+from . import ir_library, logic_switch
 from .pybuspro.buspro import Buspro
 from .pybuspro.core.telegram import Telegram
 from .pybuspro.helpers.enums import OperateCode
@@ -147,12 +147,19 @@ DALI_PHASE_MAX_SECONDS = 6.0
 # IR modules are asked; one that ignores the device read is skipped at once.
 IR_PHASE_MAX_SECONDS = 30.0
 _IR_LISTEN = 1.5
+# Logic modules: read the name of each universal switch 1-254 (0xDA28), the
+# way HDL Studio's logic page does (logic_switch.py), so the named ones can be
+# imported. About 13 s per module at _FRAME_GAP; capped so a site with many
+# logic modules can't stall the scan.
+LOGIC_PHASE_MAX_SECONDS = 45.0
+_LOGIC_LISTEN = 1.5
 SCAN_TIMEOUT_MARGIN = (
     DIRECTED_PHASE_MAX_SECONDS
     + IDENTIFY_PHASE_MAX_SECONDS
     + KEYPAD_PHASE_MAX_SECONDS
     + DALI_PHASE_MAX_SECONDS
     + IR_PHASE_MAX_SECONDS
+    + LOGIC_PHASE_MAX_SECONDS
     + 5.0
 )
 
@@ -280,6 +287,14 @@ class DiscoveredDevice:
     # 0xDB97, {(switch_no, status): config bytes}. Empty if never answered.
     ir_devices: dict[int, tuple[int, str | None]] = field(default_factory=dict)
     ir_actions: dict[tuple[int, int], list[int]] = field(default_factory=dict)
+    # Logic modules only (logic_switch.py): every universal switch that
+    # answered the 0xDA28 name read, {switch_no: name or None if unnamed}.
+    logic_uv_names: dict[int, str | None] = field(default_factory=dict)
+
+    @property
+    def logic_switches(self) -> dict[int, str]:
+        """The logic module's named universal switches, {switch_no: name}."""
+        return {n: name for n, name in sorted(self.logic_uv_names.items()) if name}
 
     @property
     def address(self) -> str:
@@ -334,6 +349,11 @@ class DiscoveredDevice:
             ]
             if colour:
                 reported += f" dali-colour=[{', '.join(colour)}]"
+        if self.logic_switches:
+            named = ", ".join(
+                f"{n}={name}" for n, name in self.logic_switches.items()
+            )
+            reported += f" logic-switches=[{named}]"
         return (
             f"{self.address}{name} type={self.type_code}({self.type_name}) "
             f"{chans}{hint}{reported} replied=[{ops}]"
@@ -437,6 +457,14 @@ class BusScanner:
                 if parsed is not None:
                     number, status, cfg = parsed
                     dev.ir_actions[(number, status)] = cfg
+
+            if op_name == logic_switch.READ_NAME_REPLY:
+                parsed = logic_switch.parse_name_reply(
+                    getattr(telegram, "payload", None) or []
+                )
+                if parsed is not None:
+                    number, name = parsed
+                    dev.logic_uv_names[number] = name
 
             if op_name == _BUTTON_TARGET_REPLY_OP:
                 payload = list(getattr(telegram, "payload", None) or [])
@@ -686,6 +714,9 @@ class BusScanner:
             # Phase 7 - IR modules: stored devices and universal-switch
             # actions, so their switches import as named buttons.
             await self._read_ir_modules()
+            # Phase 8 - logic modules: names of their universal switches
+            # 1-254, so the named ones can be imported as read-only sensors.
+            await self._read_logic_switch_names()
         finally:
             # Restore the previous catch-all so normal operation is untouched.
             buspro.callback_all_messages = previous_cb
@@ -945,6 +976,59 @@ class BusScanner:
                 )
             await asyncio.sleep(
                 min(_DALI_LISTEN, max(deadline - time.monotonic(), 0.0))
+            )
+
+    async def _read_logic_switch_names(self) -> None:
+        """Read the name of every universal switch on each logic module.
+
+        Same read as HDL Studio's logic page (logic_switch.py): 0xDA28
+        [switch_no] for 1-254, one pass and then one more for any switch that
+        didn't answer. A module that answers none of the first 10 is skipped,
+        so a logic module without this read costs about half a second.
+        """
+        if self._buspro.network_interface is None:
+            return
+        targets = [
+            d for d in self._found.values()
+            if logic_switch.is_logic_module(d.type_code)
+        ]
+        if not targets:
+            return
+        deadline = time.monotonic() + LOGIC_PHASE_MAX_SECONDS
+
+        def left() -> float:
+            return max(deadline - time.monotonic(), 0.0)
+
+        numbers = range(logic_switch.LOGIC_UV_MIN, logic_switch.LOGIC_UV_MAX + 1)
+        for dev in targets:
+            address = (dev.subnet_id, dev.device_id)
+            # Probe: does this module answer the name read at all?
+            for number in numbers[:10]:
+                if not left():
+                    return
+                await self._send_directed(address, logic_switch.READ_NAME_OP, [number])
+            await asyncio.sleep(min(_LOGIC_LISTEN, left()))
+            if not dev.logic_uv_names:
+                _LOGGER.debug(
+                    "Logic module %s.%s did not answer 0xDA28; no logic "
+                    "switches offered", *address,
+                )
+                continue
+            for _round in range(2):
+                wanted = [n for n in numbers if n not in dev.logic_uv_names]
+                if not wanted or not left():
+                    break
+                for number in wanted:
+                    if not left():
+                        break
+                    await self._send_directed(
+                        address, logic_switch.READ_NAME_OP, [number]
+                    )
+                await asyncio.sleep(min(_LOGIC_LISTEN, left()))
+            _LOGGER.debug(
+                "Logic module %s.%s: %d of %d universal switches answered, "
+                "%d named", *address, len(dev.logic_uv_names), len(numbers),
+                len(dev.logic_switches),
             )
 
     async def _read_ir_modules(self) -> None:
