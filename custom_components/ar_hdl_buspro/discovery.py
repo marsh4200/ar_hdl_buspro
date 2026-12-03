@@ -351,6 +351,11 @@ class BusScanner:
         self._session = [random.randint(1, 255), random.randint(1, 255)]
         self._exclude_cursor = 0
 
+    @property
+    def found_count(self) -> int:
+        """Devices heard so far (read live by the config flow's progress text)."""
+        return len(self._found)
+
     # ----- telegram harvesting --------------------------------------------
     def _on_telegram(self, telegram) -> None:
         """Record the source and detail of any telegram seen during the scan."""

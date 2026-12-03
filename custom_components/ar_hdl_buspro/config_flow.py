@@ -1257,6 +1257,9 @@ SCAN_CATEGORIES_COLLAPSED = frozenset(
     {SCAN_CAT_INPUTS, SCAN_CAT_KEYPADS, SCAN_CAT_GATEWAYS}
 )
 CONF_SELECT_ALL = "select_all"
+# Inside each scan group, devices already in the config get their own list
+# under the new ones, so what's new is obvious at a glance.
+CONF_DISCOVERED_CONFIGURED = "discovered_configured"
 CONF_GATEWAY_CHOICE = "gateway_choice"
 CONF_GATEWAY_ACTION = "gateway_action"
 ACTION_ADD_HUB = "add_hub"
@@ -1913,6 +1916,9 @@ class ARHDLOptionsFlow(OptionsFlow):
         self._scan_started: float = 0.0
         self._scan_duration: int = DEFAULT_SCAN_DURATION
         self._scan_error: str | None = None
+        self._scanner: Any = None
+        self._scan_confirm_count: int | None = None
+        self._scan_art_version: str | None = None
         # Scan import: new climate entries waiting for their setpoint
         # limits (issue #48), and the options to save once they're done.
         self._climate_limit_queue: list[dict[str, Any]] = []
@@ -2288,6 +2294,44 @@ class ARHDLOptionsFlow(OptionsFlow):
         )
 
     # ----- bus scan: discover devices automatically ------------------------
+    def _scan_found_count(self) -> int:
+        """Devices the running scan has heard so far (0 if unknown)."""
+        return int(getattr(self._scanner, "found_count", 0) or 0)
+
+    def _update_scan_progress(self, fraction: float) -> None:
+        """Drive HA's progress ring where it has one (HA 2024.8+).
+
+        Older Home Assistant has no async_update_progress and keeps its
+        spinner; nothing else depends on this.
+        """
+        update = getattr(self, "async_update_progress", None)
+        if update is None:
+            return
+        try:
+            update(max(0.0, min(1.0, fraction)))
+        except Exception:  # noqa: BLE001 - cosmetic only, never break a scan
+            pass
+
+    async def _scan_image(self, name: str) -> str:
+        """Markdown <img> for one of the scan animations in frontend/.
+
+        Served from the static path the manager registers in async_setup
+        (which HA runs before any flow of this integration). The version
+        query busts the browser cache after an update. Passed as a
+        placeholder so no URL lives in the translation files.
+        """
+        if self._scan_art_version is None:
+            from .licensing import _integration_version
+            from .manager import STATIC_URL
+
+            version = await self.hass.async_add_executor_job(_integration_version)
+            self._scan_art_version = f"{STATIC_URL}|{version or '0'}"
+        base, version = self._scan_art_version.split("|", 1)
+        return (
+            f'<img src="{base}/{name}?v={version}" alt="" '
+            'width="320" height="120">'
+        )
+
     def _live_buspro(self):
         """Return the connected Buspro client for this entry, or None."""
         data = self.hass.data.get(DOMAIN, {}).get(self._entry.entry_id)
@@ -2319,6 +2363,8 @@ class ARHDLOptionsFlow(OptionsFlow):
             from .discovery import SCAN_TIMEOUT_MARGIN, BusScanner
 
             scanner = BusScanner(buspro)
+            self._scanner = scanner
+            self._scan_confirm_count = None
             self._scan_started = self.hass.loop.time()
             # The real scan runs independently in the background; the flow
             # only needs to know when it's done to move on.
@@ -2341,10 +2387,15 @@ class ARHDLOptionsFlow(OptionsFlow):
                     # Phase 1: broadcasting and listening for the duration the
                     # user picked - this is what the countdown counts down.
                     seconds_left = max(0, round(self._scan_duration - elapsed))
+                    self._update_scan_progress(elapsed / self._scan_duration)
                     return self.async_show_progress(
                         step_id="scan_bus",
                         progress_action="bus_scan",
-                        description_placeholders={"seconds_left": str(seconds_left)},
+                        description_placeholders={
+                            "seconds_left": str(seconds_left),
+                            "devices_heard": str(self._scan_found_count()),
+                            "scan_image": await self._scan_image("bus_scan.svg"),
+                        },
                         progress_task=tick,
                     )
                 # Phase 2: the listen window is over, but the scanner still
@@ -2355,13 +2406,24 @@ class ARHDLOptionsFlow(OptionsFlow):
                 # normally a few seconds, hard-capped well beyond that on a
                 # very large bus - so show a distinct message instead of
                 # freezing the countdown at 0.
+                # The count is frozen when this phase starts: the text must
+                # stay identical tick to tick, or HA redraws the image and
+                # restarts its (longer than one second) animation.
+                if self._scan_confirm_count is None:
+                    self._scan_confirm_count = self._scan_found_count()
+                    self._update_scan_progress(1.0)
                 return self.async_show_progress(
                     step_id="scan_bus",
                     progress_action="bus_scan_confirming",
+                    description_placeholders={
+                        "devices_found": str(self._scan_confirm_count),
+                        "scan_image": await self._scan_image("bus_confirm.svg"),
+                    },
                     progress_task=tick,
                 )
 
             task, self._scan_task = self._scan_task, None
+            self._scanner = None
             try:
                 self._scan_results = task.result()
             except (asyncio.TimeoutError, RuntimeError, OSError) as err:
@@ -2655,14 +2717,25 @@ class ARHDLOptionsFlow(OptionsFlow):
             (d.get(CONF_SUBNET_ID), d.get(CONF_DEVICE_ID)) for d in self.devices
         }
 
+        # Per group: new lines, and lines already in the config (shown in a
+        # second list underneath).
         grouped: dict[str, list[selector.SelectOptionDict]] = {
             cat: [] for cat in SCAN_CATEGORIES
         }
-        # The same lines as plain keys, for "select everything in this group".
+        grouped_configured: dict[str, list[selector.SelectOptionDict]] = {
+            cat: [] for cat in SCAN_CATEGORIES
+        }
+        # The new lines as plain keys, for "select everything in this group".
+        # Lines already in the config are left out: select-all is for new
+        # devices only.
         group_keys: dict[str, list[str]] = {cat: [] for cat in SCAN_CATEGORIES}
 
-        def _add(cat: str, value: str, label: str) -> None:
-            grouped[cat].append(selector.SelectOptionDict(value=value, label=label))
+        def _add(cat: str, value: str, label: str, configured: bool) -> None:
+            option = selector.SelectOptionDict(value=value, label=label)
+            if configured:
+                grouped_configured[cat].append(option)
+                return
+            grouped[cat].append(option)
             group_keys[cat].append(value)
 
         for disc in results:
@@ -2670,15 +2743,17 @@ class ARHDLOptionsFlow(OptionsFlow):
             already = (disc.subnet_id, disc.device_id) in existing_addrs
             features = _disc_panel_features(disc, role)
             colour_features = _disc_colour_features(disc, role)
-            label = self._discovery_label(disc, role, already)
+            # The list a line sits in says whether it's in the config, so the
+            # label no longer carries a "✓ in config" marker.
+            label = self._discovery_label(disc, role, False)
             if features and (role == ROLE_KEYPAD or role in HDL_NO_ENTITY_ROLES.values()):
                 # The panel line itself imports nothing: point at its
                 # feature lines instead of looking like a dead option.
                 label = label.replace(
                     "buttons only, no entities",
                     "buttons — its features are under Climate / Sensors",
-                ).replace("  \u2713 in config", "")
-            _add(self._scan_category(disc, role), disc.key, label)
+                )
+            _add(self._scan_category(disc, role), disc.key, label, already)
             name = _disc_name(disc)
             for feature in features:
                 feature_label = (
@@ -2691,26 +2766,24 @@ class ARHDLOptionsFlow(OptionsFlow):
                     feature_label = feature_label.replace(
                         "temperature sensor", "temperature + humidity", 1
                     )
-                if _panel_feature_configured(self.devices, disc, feature):
-                    feature_label += "  \u2713 in config"
                 _add(
                     SCAN_CAT_SENSORS
                     if feature == PANEL_FEATURE_TEMPERATURE
                     else SCAN_CAT_CLIMATE,
                     f"{disc.key}{_FEATURE_SEP}{feature}",
                     feature_label,
+                    _panel_feature_configured(self.devices, disc, feature),
                 )
             for feature in colour_features:
                 feature_label = (
                     f"{disc.address}  {_colour_feature_label(disc, feature)}"
                     f"  ·  {name}"
                 )
-                if _panel_feature_configured(self.devices, disc, feature):
-                    feature_label += "  \u2713 in config"
                 _add(
                     SCAN_CAT_COLOUR,
                     f"{disc.key}{_FEATURE_SEP}{feature}",
                     feature_label,
+                    _panel_feature_configured(self.devices, disc, feature),
                 )
 
         if user_input is not None:
@@ -2722,6 +2795,7 @@ class ARHDLOptionsFlow(OptionsFlow):
                 if not isinstance(picked, dict):
                     continue
                 chosen_keys.update(picked.get(CONF_DISCOVERED, []))
+                chosen_keys.update(picked.get(CONF_DISCOVERED_CONFIGURED, []))
                 if picked.get(CONF_SELECT_ALL):
                     chosen_keys.update(cat_keys)
             split = bool(user_input.get(CONF_SPLIT_CHANNELS, True))
@@ -2893,27 +2967,37 @@ class ARHDLOptionsFlow(OptionsFlow):
             if (disc.subnet_id, disc.device_id) not in existing_addrs
         )
         schema: dict[Any, Any] = {}
+        def _pick_list(options: list[selector.SelectOptionDict]):
+            return selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=options,
+                    mode=selector.SelectSelectorMode.LIST,
+                    multiple=True,
+                )
+            )
+
         for cat in SCAN_CATEGORIES:
-            cat_options = grouped[cat]
-            if not cat_options:
+            new_options = grouped[cat]
+            configured_options = grouped_configured[cat]
+            if not new_options and not configured_options:
                 continue  # empty groups are not shown
+            fields: dict[Any, Any] = {}
+            if new_options:
+                # "New on the bus" first, with select-all for just these.
+                fields[vol.Optional(CONF_SELECT_ALL, default=False)] = (
+                    selector.BooleanSelector()
+                )
+                fields[vol.Optional(CONF_DISCOVERED, default=[])] = _pick_list(
+                    new_options
+                )
+            if configured_options:
+                # "Already in config" underneath. Ticking one only fills in
+                # channels that are missing; nothing is duplicated.
+                fields[vol.Optional(CONF_DISCOVERED_CONFIGURED, default=[])] = (
+                    _pick_list(configured_options)
+                )
             schema[vol.Required(cat)] = section(
-                vol.Schema(
-                    {
-                        vol.Optional(
-                            CONF_SELECT_ALL, default=False
-                        ): selector.BooleanSelector(),
-                        vol.Optional(
-                            CONF_DISCOVERED, default=[]
-                        ): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=cat_options,
-                                mode=selector.SelectSelectorMode.LIST,
-                                multiple=True,
-                            )
-                        ),
-                    }
-                ),
+                vol.Schema(fields),
                 {"collapsed": cat in SCAN_CATEGORIES_COLLAPSED},
             )
         return self.async_show_form(
